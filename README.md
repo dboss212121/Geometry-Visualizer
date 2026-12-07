@@ -2,29 +2,27 @@
 
 **Live App:** https://dboss212121.github.io/Geometry-Visualizer/
 
-An interactive WebGL MilkDrop-inspired geometry & shader visualizer with real-time feedback warping, smooth preset morphing, HSV color spectrum controls, pointer steering, and live Web Audio reactivity.
+An interactive WebGL MilkDrop-inspired geometry & shader visualizer with **24 pure-shader visual themes**, collapsible category cycling, mobile GPU optimization, isotropic aspect-ratio rendering, HSV color spectrum controls, pointer/touch steering, and live Web Audio reactivity.
 
 Migrated from Google Apps Script to standalone GitHub Pages hosting so browser Web Audio capture APIs (`getUserMedia` and `getDisplayMedia`) run directly without iframe sandbox restrictions.
 
 ## Features
 
-- **11 Pure-Shader Visual Themes:**
-  - **INSANE MODE** — Hyperbolic spiral folds, rose interference & multi-warp
-  - **Kaleido Melt** — Mirror fold + MD3 wires
-  - **Hex Diamond Fold** — Honeycomb warp + burn
-  - **Starburst Rays** — Sharp radial beams + wires
-  - **Sacred Rings** — Concentric harmonic waves
-  - **Pure MD3 Swirl** — No mirror, raw feedback
-  - **Möbius Matrix** — Complex-plane bipolar dipole folds & lattice *(inspired by `flexi - blame moebius` & `what is the matrix`)*
-  - **Laser Cathedral** — Recursive Gothic vaulted arches & orbiting caustic orbs *(inspired by `Martin - underwater cathedral` & `laser dome`)*
-  - **Crystal Palace** — Faceted jewel shards, rotating central beam & bokeh sparkles *(inspired by `Goody + martin - crystal palace - Aqua Lumens`)*
-  - **3D Mandelbox** — Raymarched infinite 3D fractal monoliths + twinkling deep-space starfield *(inspired by `Martin / Flexi 3D Mandelbox`)*
-  - **Reaction Maze** — Gradient-advected Turing reaction-diffusion liquid labyrinth *(inspired by `EVET + martin - Hypnotic Regression` & `Flexi automata`)*
-- **Smooth Morph / Evolve Mode:** Toggle gradual evolution across Visuals, Speed, and Color with an adjustable morph rate (`0–0.50`).
+- **24 Pure-Shader Visual Themes in 5 Collapsible Categories** (with per-category Cycle checkboxes & `‹` / `›` or Left/Right arrow navigation):
+  - **Fractals & 3D (5):** `INSANE MODE`, `3D Mandelbox`, `Julia Orbit`, `3D Wire Torus`, `Hyper Tunnel`
+  - **Geometric & Architecture (5):** `Hex Diamond Fold`, `Laser Cathedral`, `Möbius Matrix`, `Truchet Circuitry`, `Voronoi Mitosis`
+  - **Kaleido & Crystal (5):** `Kaleido Melt`, `Starburst Rays`, `Sacred Rings`, `Pure MD3 Swirl`, `Crystal Palace`
+  - **Organic & Plasma (5):** `Reaction Maze`, `Acid Lightning`, `Aurora Curtains`, `Ferrofluid Spikes`, `Neon Dunes`
+  - **Cosmic & Waveforms (4):** `Supernova Quasar`, `Spirograph Laser`, `Firefly Swarm`, `Interference Moiré`
+  *(Inspired by classic MilkDrop shaders from `projectM-visualizer/presets-cream-of-the-crop`)*
+- **Mobile & Aspect-Ratio Optimized:**
+  - True isotropic circular coordinate space prevents stretching/oval shearing on portrait phones and ultrawide monitors.
+  - Auto-detected **Mobile / Lite GPU Mode** (toggleable in the Controls tab) caps DPR at `1x`, caps internal FBO resolution, uses faster 4-tap blur & lighter raymarch/Sobel steps, caches WebGL uniform locations, skips inactive shader evaluation when not morphing, and pauses when hidden.
+- **Smooth Morph / Evolve Mode:** Gradually evolves across Visuals, Speed, and Color within your checked theme categories (`0–0.50` rate).
 - **Color Wheel & Spectrum Controls:** Interactive HSV color wheel, spectrum spread (single hue to full rainbow), and color cycle speed (`0–0.60x`).
-- **Geometry & Performance Controls:** Mirror folds (`0–12`), geometry speed (`0–0.50x`), wire & fold gain, and dynamic render scale (`0.30x–0.70x`).
-- **Mouse / Touch Steering:** Enable or disable pointer warping, toggle X/Y axis inversion, and adjust impact (`0.1x–10x`). Click/tap the canvas or press any key (except `Esc`) to trigger a random shift.
-- **Web Audio Reactivity:** Capture a microphone/virtual audio cable (`getUserMedia`) or browser tab/screen audio (`getDisplayMedia`), select a specific input device, adjust audio impact, and route energy to Warp & Zoom, Wires & Folds, Color Undulation, or Morph Drift.
+- **Geometry & Performance Controls:** Mirror folds (`0–12`), geometry speed (`0–0.50x`), wire & fold gain, and dynamic render scale (`0.25x–0.70x`).
+- **Mouse / Touch Steering:** Enable/disable steering, toggle X/Y axis inversion, and scale impact (`0.1x–10x`). Tap/click the canvas or press a key for a random shift, or use Left/Right arrows to step through themes.
+- **Web Audio Reactivity:** Capture a microphone/virtual audio cable (`getUserMedia`) or browser tab/screen audio (`getDisplayMedia`), pick a specific input device, tune audio impact, and route energy to Warp & Zoom, Wires & Folds, Color Undulation, or Morph Drift.
 
 ## Running Locally
 

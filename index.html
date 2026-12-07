@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>MilkDrop Shader Engine</title>
   <style>
     * {
@@ -16,6 +17,7 @@
       background-color: #05020c;
       cursor: crosshair;
       user-select: none;
+      -webkit-user-select: none;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
     #glCanvas {
@@ -23,15 +25,17 @@
       inset: 0;
       width: 100vw;
       height: 100vh;
+      height: 100dvh;
       display: block;
+      touch-action: none;
     }
 
     .theme-toggle {
       position: fixed;
-      top: 16px;
-      right: 16px;
+      top: max(14px, env(safe-area-inset-top));
+      right: max(14px, env(safe-area-inset-right));
       z-index: 20;
-      background: rgba(14, 10, 28, 0.78);
+      background: rgba(14, 10, 28, 0.8);
       backdrop-filter: blur(10px);
       -webkit-backdrop-filter: blur(10px);
       color: #f3e8ff;
@@ -52,13 +56,14 @@
 
     .drawer {
       position: fixed;
-      top: 58px;
-      right: 16px;
-      width: 332px;
-      max-height: calc(100vh - 78px);
+      top: calc(max(14px, env(safe-area-inset-top)) + 44px);
+      right: max(12px, env(safe-area-inset-right));
+      width: min(346px, calc(100vw - 24px));
+      max-height: calc(100dvh - max(14px, env(safe-area-inset-top)) - max(14px, env(safe-area-inset-bottom)) - 58px);
       overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
       z-index: 20;
-      background: rgba(11, 8, 22, 0.93);
+      background: rgba(11, 8, 22, 0.94);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
       border: 1px solid rgba(168, 85, 247, 0.35);
@@ -96,10 +101,10 @@
       background: none;
       border: none;
       color: #a78bfa;
-      font-size: 16px;
+      font-size: 18px;
       line-height: 1;
       cursor: pointer;
-      padding: 2px 6px;
+      padding: 2px 7px;
       border-radius: 6px;
     }
     .close-btn:hover {
@@ -121,7 +126,7 @@
       background: transparent;
       border: none;
       border-radius: 7px;
-      padding: 6px 8px;
+      padding: 7px 8px;
       color: #c4b5fd;
       font-size: 11px;
       font-weight: 700;
@@ -201,26 +206,187 @@
     .check-item input[type="checkbox"] {
       accent-color: #34d399;
       cursor: pointer;
+      width: 14px;
+      height: 14px;
+    }
+
+    /* Active Theme Navigator Bar */
+    .theme-nav-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: rgba(147, 51, 234, 0.14);
+      border: 1px solid rgba(192, 132, 252, 0.32);
+      border-radius: 10px;
+      padding: 6px 8px;
+      margin-bottom: 8px;
+    }
+    .active-theme-meta {
+      min-width: 0;
+      flex: 1;
+    }
+    .active-theme-kicker {
+      font-size: 9px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #a5b4fc;
+      display: block;
+    }
+    .active-theme-name {
+      font-size: 12px;
+      font-weight: 700;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: block;
+    }
+    .nav-icon-btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #f3e8ff;
+      border-radius: 7px;
+      padding: 5px 9px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+    .nav-icon-btn:hover {
+      background: rgba(168, 85, 247, 0.35);
+      border-color: rgba(232, 121, 249, 0.65);
+    }
+    .nav-text-btn {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #c4b5fd;
+      border-radius: 7px;
+      padding: 5px 7px;
+      font-size: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .nav-text-btn:hover {
+      background: rgba(168, 85, 247, 0.28);
+      color: #fff;
+    }
+
+    /* Collapsible Theme Category Accordions */
+    .theme-groups {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-bottom: 10px;
+    }
+    .theme-group {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 11px;
+      overflow: hidden;
+      transition: border-color 0.15s ease;
+    }
+    .theme-group.has-active {
+      border-color: rgba(232, 121, 249, 0.48);
+    }
+    .theme-group-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 8px 10px;
+      cursor: pointer;
+      background: rgba(255, 255, 255, 0.025);
+    }
+    .theme-group-header:hover {
+      background: rgba(168, 85, 247, 0.12);
+    }
+    .group-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      flex: 1;
+    }
+    .group-chevron {
+      font-size: 10px;
+      color: #a78bfa;
+      transition: transform 0.16s ease;
+      display: inline-block;
+      width: 11px;
+      text-align: center;
+    }
+    .theme-group.open .group-chevron {
+      transform: rotate(90deg);
+    }
+    .group-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #ede9fe;
+    }
+    .group-count {
+      font-size: 9.5px;
+      font-weight: 700;
+      color: #a5b4fc;
+      background: rgba(165, 180, 252, 0.12);
+      padding: 1px 6px;
+      border-radius: 999px;
+    }
+    .group-active-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #e879f9;
+      box-shadow: 0 0 8px #e879f9;
+      opacity: 0;
+      transition: opacity 0.15s ease;
+      flex-shrink: 0;
+    }
+    .theme-group.has-active .group-active-dot {
+      opacity: 1;
+    }
+    .group-cycle-wrap {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 9.5px;
+      color: #94a3b8;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .group-cycle-wrap input[type="checkbox"] {
+      accent-color: #34d399;
       width: 13px;
       height: 13px;
+      cursor: pointer;
+    }
+    .theme-group-body {
+      display: none;
+      padding: 7px 8px 8px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .theme-group.open .theme-group-body {
+      display: block;
     }
 
     .theme-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 7px;
+      gap: 6px;
     }
     .theme-btn {
       background: rgba(255, 255, 255, 0.04);
       border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 10px;
-      padding: 8px;
+      border-radius: 9px;
+      padding: 7px 8px;
       color: #e9d5ff;
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 600;
       text-align: left;
       cursor: pointer;
-      transition: all 0.15s ease;
+      transition: all 0.14s ease;
     }
     .theme-btn.full-span {
       grid-column: 1 / -1;
@@ -237,15 +403,16 @@
       background: linear-gradient(135deg, rgba(147, 51, 234, 0.52), rgba(6, 182, 212, 0.34));
       border-color: #e879f9;
       color: #ffffff;
-      box-shadow: 0 0 14px rgba(192, 132, 252, 0.28);
+      box-shadow: 0 0 12px rgba(192, 132, 252, 0.28);
     }
     .theme-sub {
       display: block;
-      font-size: 9.5px;
+      font-size: 9.2px;
       font-weight: 400;
       color: #c4b5fd;
       margin-top: 2px;
-      opacity: 0.92;
+      opacity: 0.9;
+      line-height: 1.25;
     }
 
     .color-box {
@@ -265,6 +432,7 @@
       cursor: crosshair;
       flex-shrink: 0;
       box-shadow: 0 0 14px rgba(0, 0, 0, 0.55);
+      touch-action: none;
     }
     .color-meta {
       flex: 1;
@@ -301,7 +469,7 @@
       width: 100%;
       accent-color: #c084fc;
       cursor: pointer;
-      height: 4px;
+      height: 5px;
     }
 
     select.ui-select {
@@ -321,7 +489,7 @@
       border: 1px solid rgba(192, 132, 252, 0.45);
       color: #f3e8ff;
       border-radius: 8px;
-      padding: 6px 9px;
+      padding: 7px 9px;
       font-size: 11px;
       font-weight: 600;
       cursor: pointer;
@@ -363,7 +531,7 @@
       border: 1px solid rgba(232, 121, 249, 0.6);
       color: #fff;
       border-radius: 8px;
-      padding: 8px 10px;
+      padding: 9px 10px;
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
@@ -376,6 +544,16 @@
       color: #94a3b8;
       margin-top: 8px;
       line-height: 1.35;
+    }
+
+    @media (max-width: 600px) {
+      .theme-toggle {
+        padding: 9px 14px;
+        font-size: 12.5px;
+      }
+      .theme-btn {
+        padding: 8px;
+      }
     }
   </style>
 </head>
@@ -415,53 +593,18 @@
         </div>
       </div>
 
-      <div class="section-label">Visual Themes (Pure Shader)</div>
-      <div class="theme-grid" id="themeGrid">
-        <button class="theme-btn full-span insane-btn" data-theme="insane" type="button">
-          INSANE MODE
-          <span class="theme-sub">Hyperbolic spiral folds, rose interference & multi-warp</span>
-        </button>
-        <button class="theme-btn active" data-theme="kaleidoMelt" type="button">
-          Kaleido Melt
-          <span class="theme-sub">Mirror fold + MD3 wires</span>
-        </button>
-        <button class="theme-btn" data-theme="hexLattice" type="button">
-          Hex Diamond Fold
-          <span class="theme-sub">Honeycomb warp + burn</span>
-        </button>
-        <button class="theme-btn" data-theme="starBurst" type="button">
-          Starburst Rays
-          <span class="theme-sub">Sharp radial beams + wires</span>
-        </button>
-        <button class="theme-btn" data-theme="ringMandala" type="button">
-          Sacred Rings
-          <span class="theme-sub">Concentric harmonic waves</span>
-        </button>
-        <button class="theme-btn" data-theme="rawSwirl" type="button">
-          Pure MD3 Swirl
-          <span class="theme-sub">No mirror, raw feedback</span>
-        </button>
-        <button class="theme-btn" data-theme="moebiusMatrix" type="button">
-          M&ouml;bius Matrix
-          <span class="theme-sub">Complex dipole folds &amp; grid</span>
-        </button>
-        <button class="theme-btn" data-theme="laserCathedral" type="button">
-          Laser Cathedral
-          <span class="theme-sub">Gothic arches &amp; caustic orbs</span>
-        </button>
-        <button class="theme-btn" data-theme="crystalPalace" type="button">
-          Crystal Palace
-          <span class="theme-sub">Faceted shards, beam &amp; bokeh</span>
-        </button>
-        <button class="theme-btn" data-theme="mandelbox3d" type="button">
-          3D Mandelbox
-          <span class="theme-sub">Raymarched 3D fractal + stars</span>
-        </button>
-        <button class="theme-btn" data-theme="reactionMaze" type="button">
-          Reaction Maze
-          <span class="theme-sub">Living Turing liquid labyrinth</span>
-        </button>
+      <div class="section-label">Visual Themes (24 Pure Shaders)</div>
+      <div class="theme-nav-bar">
+        <button class="nav-icon-btn" id="prevThemeBtn" type="button" title="Previous theme (Left Arrow)">&lsaquo;</button>
+        <div class="active-theme-meta">
+          <span class="active-theme-kicker" id="activeCategoryLabel">Kaleido &amp; Crystal</span>
+          <span class="active-theme-name" id="activeThemeLabel">Kaleido Melt</span>
+        </div>
+        <button class="nav-icon-btn" id="nextThemeBtn" type="button" title="Next theme (Right Arrow)">&rsaquo;</button>
+        <button class="nav-text-btn" id="toggleAllGroupsBtn" type="button" title="Expand or collapse all groups">All</button>
       </div>
+
+      <div class="theme-groups" id="themeGroups"></div>
 
       <div class="section-label">Color Wheel & Spectrum</div>
       <div class="color-box">
@@ -504,12 +647,23 @@
 
       <div class="control-group">
         <div class="control-label"><span>Render Scale (FPS)</span><span id="valScale">0.45x</span></div>
-        <input id="ctrlScale" type="range" min="0.30" max="0.70" step="0.05" value="0.45">
+        <input id="ctrlScale" type="range" min="0.25" max="0.70" step="0.05" value="0.45">
       </div>
     </div>
 
     <!-- TAB 2: CONTROLS -->
     <div class="tab-panel" id="panel-controls">
+      <div class="section-label">Performance & Mobile</div>
+      <div class="card-box">
+        <div class="row-between" style="margin-bottom:4px;">
+          <span style="font-size:11.5px;font-weight:600;">Mobile / Lite GPU Mode</span>
+          <button class="pill-toggle" id="mobilePerfToggle" type="button">OFF</button>
+        </div>
+        <div class="hint" style="margin-top:2px;">
+          Auto-enables on phones/tablets: caps pixel ratio at 1x, uses faster blur &amp; lighter raymarching for smooth 60 FPS.
+        </div>
+      </div>
+
       <div class="section-label">Mouse / Pointer Steering</div>
       <div class="card-box">
         <div class="row-between">
@@ -532,7 +686,7 @@
       </div>
 
       <div class="hint">
-        When Mouse Steering is OFF, cursor movement won't warp or rotate the shader. Click/tap empty canvas or press a key to trigger a full random shift.
+        When Mouse Steering is OFF, cursor/touch movement won't warp or rotate the shader. Tap canvas or press a key for a random shift; use Left/Right arrows to step through themes.
       </div>
     </div>
 
@@ -582,157 +736,264 @@
     </div>
 
     <div class="action-row">
-      <button class="mutate-btn" id="mutateBtn" type="button">Random Shift (All)</button>
+      <button class="mutate-btn" id="mutateBtn" type="button">Random Shift (Cycle Pool)</button>
     </div>
   </aside>
 
   <script>
     /**
      * ============================================================================
-     * MILKDROP SHADER ENGINE + VISUALS, CONTROLS & WEB AUDIO REACTIVITY
+     * MILKDROP SHADER ENGINE + 24 COLLAPSIBLE THEMES, MOBILE OPT & WEB AUDIO
      * ============================================================================
      */
-    const PRESETS = {
-      insane: {
-        fieldId: 4,
-        mirrorFolds: 8,
-        speed: 0.27,
-        colorSpeed: 0.30,
-        wireGain: 1.85,
-        zoomRate: 1.004,
-        rotRate: 0.0015,
-        baseHue: 295,
-        spectrumSpread: 1.0
-      },
-      kaleidoMelt: {
-        fieldId: 0,
-        mirrorFolds: 6,
-        speed: 0.20,
-        colorSpeed: 0.20,
-        wireGain: 1.2,
-        zoomRate: 1.003,
-        rotRate: 0.0006,
-        baseHue: 210,
-        spectrumSpread: 0.85
-      },
-      hexLattice: {
-        fieldId: 1,
-        mirrorFolds: 6,
-        speed: 0.18,
-        colorSpeed: 0.18,
-        wireGain: 1.4,
-        zoomRate: 1.002,
-        rotRate: 0.0005,
-        baseHue: 165,
-        spectrumSpread: 0.75
-      },
-      starBurst: {
-        fieldId: 2,
-        mirrorFolds: 8,
-        speed: 0.23,
-        colorSpeed: 0.24,
-        wireGain: 1.35,
-        zoomRate: 1.004,
-        rotRate: -0.0008,
-        baseHue: 35,
-        spectrumSpread: 0.80
-      },
-      ringMandala: {
-        fieldId: 3,
-        mirrorFolds: 4,
-        speed: 0.20,
-        colorSpeed: 0.20,
-        wireGain: 1.1,
-        zoomRate: 1.0025,
-        rotRate: 0.0008,
-        baseHue: 265,
-        spectrumSpread: 0.90
-      },
-      rawSwirl: {
-        fieldId: 0,
-        mirrorFolds: 0,
-        speed: 0.22,
-        colorSpeed: 0.22,
-        wireGain: 1.3,
-        zoomRate: 1.003,
-        rotRate: 0.0012,
-        baseHue: 320,
-        spectrumSpread: 0.70
-      },
-      moebiusMatrix: {
-        fieldId: 5,
-        mirrorFolds: 0,
-        speed: 0.22,
-        colorSpeed: 0.24,
-        wireGain: 1.35,
-        zoomRate: 1.002,
-        rotRate: 0.0005,
-        baseHue: 185,
-        spectrumSpread: 0.85
-      },
-      laserCathedral: {
-        fieldId: 6,
-        mirrorFolds: 0,
-        speed: 0.19,
-        colorSpeed: 0.18,
-        wireGain: 1.45,
-        zoomRate: 1.003,
-        rotRate: 0.0002,
-        baseHue: 230,
-        spectrumSpread: 0.65
-      },
-      crystalPalace: {
-        fieldId: 7,
-        mirrorFolds: 6,
-        speed: 0.21,
-        colorSpeed: 0.25,
-        wireGain: 1.5,
-        zoomRate: 1.0035,
-        rotRate: 0.0007,
-        baseHue: 175,
-        spectrumSpread: 0.78
-      },
-      mandelbox3d: {
-        fieldId: 8,
-        mirrorFolds: 0,
-        speed: 0.16,
-        colorSpeed: 0.15,
-        wireGain: 1.3,
-        zoomRate: 1.004,
-        rotRate: 0.0003,
-        baseHue: 25,
-        spectrumSpread: 0.62
-      },
-      reactionMaze: {
-        fieldId: 9,
-        mirrorFolds: 0,
-        speed: 0.24,
-        colorSpeed: 0.22,
-        wireGain: 1.6,
-        zoomRate: 1.001,
-        rotRate: 0.0003,
-        baseHue: 120,
-        spectrumSpread: 0.72
-      }
+    const IS_MOBILE_DEVICE =
+      (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) ||
+      /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '') ||
+      Math.min(window.innerWidth, window.innerHeight) < 600;
+
+    /**
+     * Per-field shader tuning metadata (interpolated on CPU to keep mobile GPU fast):
+     * - decay: feedback persistence (0.55..0.96)
+     * - blurScale: radial feedback blur strength
+     * - threshScale: luminance pulse threshold gain
+     * - compStyle: 0=Classic MD3, 1=Insane Wire, 2=Crisp Dark Lattice, 3=Vault Caustics,
+     *              4=Jewel Facets, 5=Deep Space Stars, 6=Liquid Metallic Specular
+     */
+    const FIELD_META = {
+      0:  { decay: 0.96, blurScale: 0.75, threshScale: 0.35, compStyle: 0 }, // Kaleido Melt / Raw Swirl
+      1:  { decay: 0.96, blurScale: 0.75, threshScale: 0.35, compStyle: 0 }, // Hex Diamond Fold
+      2:  { decay: 0.96, blurScale: 0.75, threshScale: 0.35, compStyle: 0 }, // Starburst Rays
+      3:  { decay: 0.96, blurScale: 0.75, threshScale: 0.35, compStyle: 0 }, // Sacred Rings
+      4:  { decay: 0.96, blurScale: 1.05, threshScale: 0.35, compStyle: 1 }, // INSANE MODE
+      5:  { decay: 0.74, blurScale: 0.22, threshScale: 0.12, compStyle: 2 }, // Mobius Matrix
+      6:  { decay: 0.82, blurScale: 0.26, threshScale: 0.20, compStyle: 3 }, // Laser Cathedral
+      7:  { decay: 0.80, blurScale: 0.26, threshScale: 0.22, compStyle: 4 }, // Crystal Palace
+      8:  { decay: 0.64, blurScale: 0.10, threshScale: 0.05, compStyle: 5 }, // 3D Mandelbox
+      9:  { decay: 0.93, blurScale: 0.26, threshScale: 0.15, compStyle: 6 }, // Reaction Maze
+      10: { decay: 0.76, blurScale: 0.18, threshScale: 0.10, compStyle: 2 }, // Julia Orbit
+      11: { decay: 0.68, blurScale: 0.12, threshScale: 0.06, compStyle: 5 }, // 3D Wire Torus
+      12: { decay: 0.80, blurScale: 0.22, threshScale: 0.12, compStyle: 2 }, // Hyper Tunnel
+      13: { decay: 0.76, blurScale: 0.16, threshScale: 0.08, compStyle: 2 }, // Truchet Circuitry
+      14: { decay: 0.82, blurScale: 0.18, threshScale: 0.10, compStyle: 4 }, // Voronoi Cell Division
+      15: { decay: 0.72, blurScale: 0.16, threshScale: 0.12, compStyle: 1 }, // Acid Lightning
+      16: { decay: 0.84, blurScale: 0.22, threshScale: 0.06, compStyle: 5 }, // Aurora Curtains
+      17: { decay: 0.86, blurScale: 0.20, threshScale: 0.12, compStyle: 6 }, // Ferrofluid Spikes
+      18: { decay: 0.70, blurScale: 0.10, threshScale: 0.06, compStyle: 5 }, // Neon Dunes
+      19: { decay: 0.78, blurScale: 0.18, threshScale: 0.08, compStyle: 5 }, // Supernova Quasar
+      20: { decay: 0.84, blurScale: 0.14, threshScale: 0.08, compStyle: 2 }, // Spirograph Ribbon
+      21: { decay: 0.88, blurScale: 0.18, threshScale: 0.08, compStyle: 5 }, // Firefly Swarm
+      22: { decay: 0.82, blurScale: 0.20, threshScale: 0.14, compStyle: 3 }  // Interference Moire
     };
 
-    const ALL_FIELDS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
-    const FIELD_TO_THEME = {
-      0: 'kaleidoMelt',
-      1: 'hexLattice',
-      2: 'starBurst',
-      3: 'ringMandala',
-      4: 'insane',
-      5: 'moebiusMatrix',
-      6: 'laserCathedral',
-      7: 'crystalPalace',
-      8: 'mandelbox3d',
-      9: 'reactionMaze'
-    };
+    const THEME_CATEGORIES = [
+      {
+        id: 'fractals',
+        label: 'Fractals & 3D',
+        defaultOpen: false,
+        themes: [
+          {
+            key: 'insane',
+            name: 'INSANE MODE',
+            sub: 'Hyperbolic spiral folds, rose interference & multi-warp',
+            fullSpan: true,
+            insane: true,
+            preset: { fieldId: 4, mirrorFolds: 8, speed: 0.27, colorSpeed: 0.30, wireGain: 1.85, zoomRate: 1.004, rotRate: 0.0015, baseHue: 295, spectrumSpread: 1.0 }
+          },
+          {
+            key: 'mandelbox3d',
+            name: '3D Mandelbox',
+            sub: 'Raymarched 3D fractal + stars',
+            preset: { fieldId: 8, mirrorFolds: 0, speed: 0.16, colorSpeed: 0.15, wireGain: 1.3, zoomRate: 1.004, rotRate: 0.0003, baseHue: 25, spectrumSpread: 0.62 }
+          },
+          {
+            key: 'juliaOrbit',
+            name: 'Julia Orbit',
+            sub: 'Complex z²+c fractal spirals',
+            preset: { fieldId: 10, mirrorFolds: 0, speed: 0.20, colorSpeed: 0.22, wireGain: 1.4, zoomRate: 1.002, rotRate: 0.0004, baseHue: 278, spectrumSpread: 0.88 }
+          },
+          {
+            key: 'wireTorus3d',
+            name: '3D Wire Torus',
+            sub: 'Rotating 3D neon wireframe ring',
+            preset: { fieldId: 11, mirrorFolds: 0, speed: 0.22, colorSpeed: 0.20, wireGain: 1.35, zoomRate: 1.0025, rotRate: 0.0003, baseHue: 190, spectrumSpread: 0.72 }
+          },
+          {
+            key: 'hyperTunnel',
+            name: 'Hyper Tunnel',
+            sub: 'Twisted 3D perspective vortex',
+            preset: { fieldId: 12, mirrorFolds: 0, speed: 0.25, colorSpeed: 0.24, wireGain: 1.45, zoomRate: 1.005, rotRate: 0.0008, baseHue: 205, spectrumSpread: 0.84 }
+          }
+        ]
+      },
+      {
+        id: 'geometric',
+        label: 'Geometric & Architecture',
+        defaultOpen: false,
+        themes: [
+          {
+            key: 'hexLattice',
+            name: 'Hex Diamond Fold',
+            sub: 'Honeycomb warp + burn',
+            preset: { fieldId: 1, mirrorFolds: 6, speed: 0.18, colorSpeed: 0.18, wireGain: 1.4, zoomRate: 1.002, rotRate: 0.0005, baseHue: 165, spectrumSpread: 0.75 }
+          },
+          {
+            key: 'laserCathedral',
+            name: 'Laser Cathedral',
+            sub: 'Gothic arches & caustic orbs',
+            preset: { fieldId: 6, mirrorFolds: 0, speed: 0.19, colorSpeed: 0.18, wireGain: 1.45, zoomRate: 1.003, rotRate: 0.0002, baseHue: 230, spectrumSpread: 0.65 }
+          },
+          {
+            key: 'moebiusMatrix',
+            name: 'Möbius Matrix',
+            sub: 'Complex dipole folds & grid',
+            preset: { fieldId: 5, mirrorFolds: 0, speed: 0.22, colorSpeed: 0.24, wireGain: 1.35, zoomRate: 1.002, rotRate: 0.0005, baseHue: 185, spectrumSpread: 0.85 }
+          },
+          {
+            key: 'truchetCircuit',
+            name: 'Truchet Circuitry',
+            sub: 'Neon PCB arcs & energy pulses',
+            preset: { fieldId: 13, mirrorFolds: 0, speed: 0.20, colorSpeed: 0.20, wireGain: 1.4, zoomRate: 1.0015, rotRate: 0.0002, baseHue: 150, spectrumSpread: 0.68 }
+          },
+          {
+            key: 'voronoiCells',
+            name: 'Voronoi Mitosis',
+            sub: 'Glowing cellular stained glass',
+            preset: { fieldId: 14, mirrorFolds: 0, speed: 0.18, colorSpeed: 0.22, wireGain: 1.45, zoomRate: 1.002, rotRate: 0.0003, baseHue: 315, spectrumSpread: 0.82 }
+          }
+        ]
+      },
+      {
+        id: 'kaleido',
+        label: 'Kaleido & Crystal',
+        defaultOpen: true,
+        themes: [
+          {
+            key: 'kaleidoMelt',
+            name: 'Kaleido Melt',
+            sub: 'Mirror fold + MD3 wires',
+            preset: { fieldId: 0, mirrorFolds: 6, speed: 0.20, colorSpeed: 0.20, wireGain: 1.2, zoomRate: 1.003, rotRate: 0.0006, baseHue: 210, spectrumSpread: 0.85 }
+          },
+          {
+            key: 'starBurst',
+            name: 'Starburst Rays',
+            sub: 'Sharp radial beams + wires',
+            preset: { fieldId: 2, mirrorFolds: 8, speed: 0.23, colorSpeed: 0.24, wireGain: 1.35, zoomRate: 1.004, rotRate: -0.0008, baseHue: 35, spectrumSpread: 0.80 }
+          },
+          {
+            key: 'ringMandala',
+            name: 'Sacred Rings',
+            sub: 'Concentric harmonic waves',
+            preset: { fieldId: 3, mirrorFolds: 4, speed: 0.20, colorSpeed: 0.20, wireGain: 1.1, zoomRate: 1.0025, rotRate: 0.0008, baseHue: 265, spectrumSpread: 0.90 }
+          },
+          {
+            key: 'rawSwirl',
+            name: 'Pure MD3 Swirl',
+            sub: 'No mirror, raw feedback',
+            preset: { fieldId: 0, mirrorFolds: 0, speed: 0.22, colorSpeed: 0.22, wireGain: 1.3, zoomRate: 1.003, rotRate: 0.0012, baseHue: 320, spectrumSpread: 0.70 }
+          },
+          {
+            key: 'crystalPalace',
+            name: 'Crystal Palace',
+            sub: 'Faceted shards, beam & bokeh',
+            preset: { fieldId: 7, mirrorFolds: 6, speed: 0.21, colorSpeed: 0.25, wireGain: 1.5, zoomRate: 1.0035, rotRate: 0.0007, baseHue: 175, spectrumSpread: 0.78 }
+          }
+        ]
+      },
+      {
+        id: 'organic',
+        label: 'Organic & Plasma',
+        defaultOpen: false,
+        themes: [
+          {
+            key: 'reactionMaze',
+            name: 'Reaction Maze',
+            sub: 'Living Turing liquid labyrinth',
+            preset: { fieldId: 9, mirrorFolds: 0, speed: 0.24, colorSpeed: 0.22, wireGain: 1.6, zoomRate: 1.001, rotRate: 0.0003, baseHue: 120, spectrumSpread: 0.72 }
+          },
+          {
+            key: 'acidLightning',
+            name: 'Acid Lightning',
+            sub: 'High-voltage forked plasma arcs',
+            preset: { fieldId: 15, mirrorFolds: 0, speed: 0.28, colorSpeed: 0.26, wireGain: 1.75, zoomRate: 1.003, rotRate: 0.0004, baseHue: 245, spectrumSpread: 0.75 }
+          },
+          {
+            key: 'auroraCurtains',
+            name: 'Aurora Curtains',
+            sub: 'Northern lights over starfield',
+            preset: { fieldId: 16, mirrorFolds: 0, speed: 0.16, colorSpeed: 0.18, wireGain: 1.15, zoomRate: 1.001, rotRate: 0.0001, baseHue: 145, spectrumSpread: 0.65 }
+          },
+          {
+            key: 'ferrofluid',
+            name: 'Ferrofluid Spikes',
+            sub: 'Liquid metal magnetic blobs',
+            preset: { fieldId: 17, mirrorFolds: 0, speed: 0.22, colorSpeed: 0.20, wireGain: 1.5, zoomRate: 1.002, rotRate: 0.0005, baseHue: 200, spectrumSpread: 0.62 }
+          },
+          {
+            key: 'neonDunes',
+            name: 'Neon Dunes',
+            sub: 'Synthwave scrolling ridge waves',
+            preset: { fieldId: 18, mirrorFolds: 0, speed: 0.22, colorSpeed: 0.18, wireGain: 1.35, zoomRate: 1.0015, rotRate: 0.0, baseHue: 305, spectrumSpread: 0.78 }
+          }
+        ]
+      },
+      {
+        id: 'cosmic',
+        label: 'Cosmic & Waveforms',
+        defaultOpen: false,
+        themes: [
+          {
+            key: 'supernovaQuasar',
+            name: 'Supernova Quasar',
+            sub: 'Black hole disk & polar jets',
+            preset: { fieldId: 19, mirrorFolds: 0, speed: 0.20, colorSpeed: 0.22, wireGain: 1.4, zoomRate: 1.003, rotRate: 0.0005, baseHue: 22, spectrumSpread: 0.74 }
+          },
+          {
+            key: 'spirographRibbon',
+            name: 'Spirograph Laser',
+            sub: 'Hypotrochoid neon oscilloscope',
+            preset: { fieldId: 20, mirrorFolds: 0, speed: 0.24, colorSpeed: 0.26, wireGain: 1.5, zoomRate: 1.002, rotRate: 0.0006, baseHue: 175, spectrumSpread: 0.90 }
+          },
+          {
+            key: 'fireflySwarm',
+            name: 'Firefly Swarm',
+            sub: 'Orbiting glowing comet orbs',
+            preset: { fieldId: 21, mirrorFolds: 0, speed: 0.22, colorSpeed: 0.24, wireGain: 1.3, zoomRate: 1.0025, rotRate: 0.0004, baseHue: 55, spectrumSpread: 0.85 }
+          },
+          {
+            key: 'moireWaves',
+            name: 'Interference Moiré',
+            sub: 'Multi-source optical wave mesh',
+            preset: { fieldId: 22, mirrorFolds: 0, speed: 0.20, colorSpeed: 0.22, wireGain: 1.4, zoomRate: 1.002, rotRate: 0.0003, baseHue: 215, spectrumSpread: 0.82 }
+          }
+        ]
+      }
+    ];
+
+    const PRESETS = {};
+    const THEME_INFO = {};
+    const THEME_ORDER = [];
+    const FIELD_TO_THEME = {};
+    const CATEGORY_CYCLE_ENABLED = {};
+
+    THEME_CATEGORIES.forEach((cat) => {
+      CATEGORY_CYCLE_ENABLED[cat.id] = true;
+      cat.themes.forEach((t) => {
+        PRESETS[t.key] = t.preset;
+        THEME_INFO[t.key] = { ...t, categoryId: cat.id, categoryLabel: cat.label };
+        THEME_ORDER.push(t.key);
+        if (FIELD_TO_THEME[t.preset.fieldId] === undefined) {
+          FIELD_TO_THEME[t.preset.fieldId] = t.key;
+        }
+      });
+    });
+
+    const MAX_FIELD_ID = Math.max(...Object.keys(FIELD_META).map(Number));
 
     const STATE = {
       ...PRESETS.kaleidoMelt,
-      renderScale: 0.45,
+      activeThemeKey: 'kaleidoMelt',
+      mobilePerfMode: IS_MOBILE_DEVICE,
+      renderScale: IS_MOBILE_DEVICE ? 0.35 : 0.45,
       seedPhase: 1.7,
       morphEnabled: false,
       morphRate: 0.12,
@@ -770,12 +1031,17 @@
     };
 
     function setTargetField(nextField) {
-      const clamped = Math.max(0, Math.min(ALL_FIELDS.length - 1, Math.round(nextField)));
+      const clamped = Math.max(0, Math.min(MAX_FIELD_ID, Math.round(nextField)));
       if (clamped === FIELD_TRANSITION.to && FIELD_TRANSITION.mix >= 0.999) return;
       const currentEffective = FIELD_TRANSITION.mix >= 0.5 ? FIELD_TRANSITION.to : FIELD_TRANSITION.from;
       FIELD_TRANSITION.from = currentEffective;
       FIELD_TRANSITION.to = clamped;
       FIELD_TRANSITION.mix = 0.0;
+    }
+
+    function getCyclePoolThemes() {
+      const enabled = THEME_ORDER.filter((k) => CATEGORY_CYCLE_ENABLED[THEME_INFO[k].categoryId]);
+      return enabled.length ? enabled : THEME_ORDER;
     }
 
     const glCanvas = document.getElementById('glCanvas');
@@ -784,7 +1050,8 @@
       antialias: false,
       depth: false,
       stencil: false,
-      preserveDrawingBuffer: false
+      preserveDrawingBuffer: false,
+      powerPreference: IS_MOBILE_DEVICE ? 'low-power' : 'high-performance'
     });
 
     if (!gl) {
@@ -816,6 +1083,10 @@
       uniform float u_folds;
       uniform float u_seed;
       uniform float u_audioEnergy;
+      uniform float u_quality;
+      uniform float u_decay;
+      uniform float u_blurScale;
+      uniform float u_threshScale;
 
       float lum(vec3 c) {
         return dot(c, vec3(0.299, 0.587, 0.114));
@@ -829,6 +1100,17 @@
         return mix(u_fieldFrom == target ? 1.0 : 0.0, u_fieldTo == target ? 1.0 : 0.0, blend);
       }
 
+      float hash21(vec2 p) {
+        p = fract(p * vec2(123.34, 456.21));
+        p += dot(p, p + 45.32);
+        return fract(p.x * p.y);
+      }
+
+      vec2 hash22(vec2 p) {
+        float n = sin(dot(p, vec2(41.0, 289.0)));
+        return fract(vec2(262144.0, 32768.0) * n);
+      }
+
       vec2 applyMirror(vec2 p, float folds) {
         if (folds < 1.5) return p;
         float r = length(p);
@@ -840,7 +1122,6 @@
       }
 
       float mandelboxDE(vec3 pos) {
-        // Infinite repeating 3D Menger-Mandelbox hybrid (fast & crisp in mediump)
         vec3 p = mod(pos + 1.5, 3.0) - 1.5;
         vec3 z = p;
         float dr = 1.0;
@@ -870,7 +1151,6 @@
         rd.yz = mat2(cp, -sp, sp, cp) * rd.yz;
         rd.xz = mat2(cy, -sy, sy, cy) * rd.xz;
 
-        // Fly cleanly along the open central corridor of the 3-unit repeating 3D fractal cell
         vec3 ro = vec3(
           1.5 + sin(t * 0.32 + u_seed) * 0.28,
           1.5 + cos(t * 0.25) * 0.28,
@@ -881,16 +1161,17 @@
         float hit = 0.0;
         float stepsNorm = 0.0;
         float edgeGlow = 0.0;
-        for (int s = 0; s < 24; s++) {
+        for (int s = 0; s < 22; s++) {
+          if (u_quality < 0.5 && s >= 13) break;
           vec3 pos = ro + rd * dist;
           float de = mandelboxDE(pos);
           edgeGlow += exp(-abs(de) * 32.0) * 0.055;
-          if (de < 0.008) {
+          if (de < 0.009) {
             hit = 1.0;
-            stepsNorm = float(s) / 24.0;
+            stepsNorm = float(s) / 22.0;
             break;
           }
-          dist += de * 0.85;
+          dist += de * 0.88;
           if (dist > 6.5) break;
         }
         float fog = exp(-dist * 0.42);
@@ -899,18 +1180,104 @@
         return clamp(surface * 0.82 + edgeGlow * fog * 0.55, 0.0, 0.95);
       }
 
-      float evalField(int fid, vec2 p, float r, float t) {
-        float aspect = u_res.x / max(u_res.y, 1.0);
-        vec2 pa = vec2(p.x * aspect, p.y);
+      float evalJulia(vec2 pa, float t) {
+        vec2 z = pa * 2.55;
+        vec2 c = vec2(
+          -0.745 + 0.14 * cos(t * 0.48 + u_seed),
+           0.186 + 0.14 * sin(t * 0.39 + u_seed)
+        );
+        float trap = 10.0;
+        float iter = 0.0;
+        float escaped = 0.0;
+        for (int i = 0; i < 16; i++) {
+          if (u_quality < 0.5 && i >= 10) break;
+          z = vec2(z.x * z.x - z.y * z.y, 2.0 * z.x * z.y) + c;
+          float r2 = dot(z, z);
+          trap = min(trap, abs(sqrt(r2) - 0.78));
+          if (r2 > 9.0) {
+            iter = float(i);
+            escaped = 1.0;
+            break;
+          }
+        }
+        float filament = exp(-trap * 9.5);
+        float bands = escaped * pow(clamp(iter / 14.0, 0.0, 1.0), 0.75);
+        return clamp(filament * 0.62 + bands * 0.48, 0.0, 0.92);
+      }
 
+      float evalWireTorus(vec2 pa, float t) {
+        float ax = t * 0.55 + u_seed;
+        float ay = t * 0.41;
+        float cx = cos(ax), sx = sin(ax);
+        float cy = cos(ay), sy = sin(ay);
+
+        vec3 ro = vec3(0.0, 0.0, -2.05);
+        vec3 rd = normalize(vec3(pa * 1.55, 1.35));
+
+        float dist = 0.2;
+        float hit = 0.0;
+        vec3 hitQ = vec3(0.0);
+        float halo = 0.0;
+        for (int s = 0; s < 18; s++) {
+          if (u_quality < 0.5 && s >= 11) break;
+          vec3 p = ro + rd * dist;
+          p.xz = mat2(cy, -sy, sy, cy) * p.xz;
+          p.yz = mat2(cx, -sx, sx, cx) * p.yz;
+          vec2 q = vec2(length(p.xz) - 0.78, p.y);
+          float d = length(q) - 0.30;
+          halo += exp(-abs(d) * 26.0) * 0.05;
+          if (d < 0.008) {
+            hit = 1.0;
+            hitQ = p;
+            break;
+          }
+          dist += d * 0.9;
+          if (dist > 5.0) break;
+        }
+        float wire = 0.0;
+        if (hit > 0.5) {
+          float majorA = atan(hitQ.z, hitQ.x);
+          float minorA = atan(hitQ.y, length(hitQ.xz) - 0.78);
+          float uGrid = smoothstep(0.84, 0.98, abs(sin(majorA * 12.0 + t * 1.5)));
+          float vGrid = smoothstep(0.84, 0.98, abs(sin(minorA * 8.0 - t * 2.0)));
+          wire = max(uGrid, vGrid) * 0.72 + 0.16;
+        }
+        return clamp(wire * exp(-dist * 0.22) + halo * 0.75, 0.0, 0.94);
+      }
+
+      float evalVoronoi(vec2 pa, float t) {
+        vec2 g = pa * 5.2 + vec2(t * 0.18, -t * 0.12);
+        vec2 n = floor(g);
+        vec2 f = fract(g);
+        float d1 = 8.0;
+        float d2 = 8.0;
+        for (int j = -1; j <= 1; j++) {
+          for (int i = -1; i <= 1; i++) {
+            vec2 off = vec2(float(i), float(j));
+            vec2 rnd = hash22(n + off);
+            vec2 pt = off + 0.5 + 0.38 * sin(t * 1.1 + 6.2831 * rnd + u_seed) - f;
+            float d = length(pt);
+            if (d < d1) {
+              d2 = d1;
+              d1 = d;
+            } else if (d < d2) {
+              d2 = d;
+            }
+          }
+        }
+        float membrane = smoothstep(0.16, 0.015, d2 - d1);
+        float nucleus = smoothstep(0.18, 0.02, d1);
+        return clamp(membrane * 0.72 + nucleus * 0.42, 0.0, 0.90);
+      }
+
+      float evalField(int fid, vec2 pa, float r, float t) {
         if (fid == 4) {
-          float a = atan(p.y, p.x);
+          float a = atan(pa.y, pa.x);
           float twist = a * 5.0 + log(r + 0.12) * 8.0 - t * 2.6;
           float rose = cos(twist) * sin(r * 22.0 - a * 3.0 + t * 3.1);
-          float fold = abs(sin(p.x * 14.0 + rose * 2.5) * cos(p.y * 14.0 - rose * 2.5));
+          float fold = abs(sin(pa.x * 14.0 + rose * 2.5) * cos(pa.y * 14.0 - rose * 2.5));
           return smoothstep(0.32, 0.92, fold * 0.7 + abs(rose) * 0.55) * 0.72;
         } else if (fid == 5) {
-          // Mobius Matrix (inspired by flexi - blame moebius & what is the matrix)
           vec2 z = pa * 2.3;
           vec2 pole = 0.52 * vec2(cos(t * 0.52 + u_seed), sin(t * 0.41 + u_seed));
           vec2 num = z - pole;
@@ -926,7 +1293,6 @@
           float poles = clamp(0.035 / (length(num) + 0.04) + 0.035 / (length(den) + 0.04), 0.0, 0.75);
           return clamp(checker * 0.16 + lattice * 0.48 + diamond * 0.30 + poles * 0.24, 0.0, 0.85);
         } else if (fid == 6) {
-          // Laser Cathedral (inspired by Martin - underwater cathedral & laser dome)
           vec2 u3 = pa * 42.0;
           float ky = clamp(0.10 - u3.y / 36.0 + 0.10 * sin(t * 0.45 + u_seed), 0.0, 1.0);
           float k1 = u3.x * 0.85;
@@ -940,20 +1306,17 @@
           float k2 = k1;
           float stone = clamp(cos(clamp(k1, -1.57, 1.57)) - 0.18, 0.0, 1.0);
           float rill = pow(clamp(cos(6.0 * k2), 0.0, 1.0), 2.0) * stone;
-
           float orbs = 0.0;
           for (int m = 1; m <= 3; m++) {
             float fm = float(m);
             vec2 opos = 0.30 * vec2(cos(t * 0.7 / fm + fm * 2.1 + u_seed), sin(t * 0.55 * fm + fm));
-            vec2 diff = pa - opos;
-            float dOrb = length(diff);
+            float dOrb = length(pa - opos);
             float caustic = 0.5 + 0.5 * cos(dOrb * 28.0 - t * 3.0 + fm);
             orbs += clamp(0.012 / (dOrb + 0.022), 0.0, 0.65) * (0.4 + 0.6 * caustic);
           }
           float domeRibs = smoothstep(0.94, 0.995, abs(sin(atan(pa.y + 0.35, pa.x) * 10.0))) * clamp(0.85 - length(pa), 0.0, 1.0);
           return clamp(stone * 0.36 + rill * 0.24 + orbs * 0.38 + domeRibs * 0.28, 0.0, 0.84);
         } else if (fid == 7) {
-          // Crystal Palace (inspired by Goody + martin - crystal palace - Aqua Lumens)
           vec2 uv7 = sin(pa * (9.5 + 3.0 * sin(t * 0.5 + u_seed)));
           float dist = length(uv7) * (abs(pa.x) + abs(pa.y) + 0.32);
           float ang2 = floor(atan(uv7.y, uv7.x) * 3.0) / 3.0;
@@ -967,10 +1330,8 @@
           float shardEdge = smoothstep(0.84, 0.98, abs(sin(pa.x * 11.0 + pa.y * 11.0) * cos(pa.x * 11.0 - pa.y * 11.0)));
           return clamp(facet * 0.42 + beam * 0.38 + dots * 0.48 + shardEdge * 0.26, 0.0, 0.86);
         } else if (fid == 8) {
-          // 3D Mandelbox (inspired by Martin/Flexi 3D Mandelbox template)
           return evalMandelbox3D(pa, t);
         } else if (fid == 9) {
-          // Reaction Maze (inspired by EVET + martin - Hypnotic Regression & Flexi automata)
           vec2 q = pa * 5.2;
           vec2 w1 = vec2(sin(q.y * 1.9 + t * 1.1 + u_seed), cos(q.x * 1.9 - t * 0.95));
           vec2 q2 = q + w1 * 1.35;
@@ -978,21 +1339,171 @@
           float coral = sin(q2.x * 3.2 + w2.x * 2.6) * cos(q2.y * 3.2 - w2.y * 2.6);
           float ridge = 1.0 - abs(coral);
           return smoothstep(0.62, 0.96, ridge) * 0.62;
+        } else if (fid == 10) {
+          return evalJulia(pa, t);
+        } else if (fid == 11) {
+          return evalWireTorus(pa, t);
+        } else if (fid == 12) {
+          // Infinite Hyper-Tunnel (1/r perspective depth + twist)
+          float rr = max(length(pa), 0.035);
+          float zDepth = 0.68 / rr + t * 2.4;
+          float a = atan(pa.y, pa.x) + sin(zDepth * 0.45 + u_seed) * 0.55;
+          float rings = smoothstep(0.84, 0.98, abs(sin(zDepth * 3.14159)));
+          float rails = smoothstep(0.88, 0.99, abs(cos(a * 8.0)));
+          float wall = smoothstep(0.2, 0.9, abs(sin(zDepth * 1.57) * cos(a * 4.0))) * 0.22;
+          float centerFog = smoothstep(0.035, 0.26, rr);
+          return clamp((rings * 0.52 + rails * 0.48 + wall) * centerFog, 0.0, 0.90);
+        } else if (fid == 13) {
+          // Truchet Circuitry
+          vec2 g = pa * 6.2 + vec2(t * 0.35, -t * 0.22);
+          vec2 id = floor(g);
+          vec2 gv = fract(g) - 0.5;
+          if (hash21(id + floor(u_seed)) > 0.5) gv.x = -gv.x;
+          vec2 cUv = gv - sign(gv.x + gv.y + 0.0001) * 0.5;
+          float dArc = abs(length(cUv) - 0.5);
+          float trace = smoothstep(0.085, 0.015, dArc);
+          float angArc = atan(cUv.y, cUv.x);
+          float pulse = 0.55 + 0.45 * sin(angArc * 6.0 - t * 4.5 + hash21(id) * 6.28);
+          float node = smoothstep(0.11, 0.02, length(abs(gv) - vec2(0.5, 0.0)));
+          return clamp(trace * pulse * 0.72 + node * 0.45, 0.0, 0.90);
+        } else if (fid == 14) {
+          return evalVoronoi(pa, t);
+        } else if (fid == 15) {
+          // Acid Lightning (forked high-voltage arcs)
+          float acc = 0.0;
+          for (int k = 0; k < 4; k++) {
+            float fk = float(k);
+            float angL = fk * 0.785 + sin(t * 0.4 + fk) * 0.3;
+            float cL = cos(angL), sL = sin(angL);
+            vec2 lp = mat2(cL, -sL, sL, cL) * pa;
+            float jag = 0.11 * sin(lp.x * 11.0 + t * 5.0 + fk * 2.1)
+                      + 0.055 * sin(lp.x * 27.0 - t * 8.0 + fk * 4.3 + u_seed)
+                      + 0.025 * cos(lp.x * 53.0 + t * 11.0);
+            float dBolt = abs(lp.y - jag);
+            acc += clamp(0.0085 / (dBolt + 0.009), 0.0, 0.72);
+          }
+          return clamp(acc * 0.55, 0.0, 0.92);
+        } else if (fid == 16) {
+          // Aurora Curtains
+          float acc = 0.0;
+          for (int k = 0; k < 4; k++) {
+            float fk = float(k);
+            float wave = 0.16 * sin(pa.x * (3.2 + fk * 0.9) + t * (0.9 + fk * 0.25) + fk * 1.7 + u_seed)
+                       + 0.06 * cos(pa.x * 8.5 - t * 1.3 + fk);
+            float baseLine = -0.18 + fk * 0.11 + wave;
+            float h = pa.y - baseLine;
+            float curtain = smoothstep(-0.04, 0.03, h) * exp(-max(h, 0.0) * 5.2);
+            float rays = 0.55 + 0.45 * sin(pa.x * (24.0 + fk * 6.0) + wave * 9.0 + t * 1.4);
+            acc += curtain * rays * 0.42;
+          }
+          return clamp(acc, 0.0, 0.88);
+        } else if (fid == 17) {
+          // Ferrofluid Spikes (magnetic metaballs + field ridges)
+          float field = 0.0;
+          for (int k = 0; k < 6; k++) {
+            float fk = float(k);
+            vec2 bp = 0.34 * vec2(
+              cos(t * (0.75 + fk * 0.13) + fk * 1.9 + u_seed),
+              sin(t * (0.62 + fk * 0.17) + fk * 2.4)
+            );
+            field += 0.038 / (dot(pa - bp, pa - bp) + 0.018);
+          }
+          float spikes = 0.5 + 0.5 * sin(field * 6.5 - t * 3.0 + atan(pa.y, pa.x) * 6.0);
+          float isoLine = smoothstep(0.65, 1.35, field);
+          float rim = smoothstep(0.90, 0.99, abs(sin(field * 5.0)));
+          return clamp(isoLine * (0.38 + 0.42 * spikes) + rim * 0.35, 0.0, 0.90);
+        } else if (fid == 18) {
+          // Neon Dunes (scrolling synthwave ridges + sun)
+          float outVal = 0.0;
+          float sunD = length(pa - vec2(0.0, 0.22));
+          float sun = smoothstep(0.24, 0.19, sunD) * (0.6 + 0.4 * step(0.18, fract(pa.y * 24.0 - t * 0.6)));
+          outVal = sun * 0.65;
+          for (int k = 0; k < 7; k++) {
+            float fk = float(k);
+            float depth = fract(fk / 7.0 - t * 0.24);
+            float z = 0.18 + depth * 0.82;
+            float yBase = 0.16 - z * 0.72;
+            float freq = 3.2 + (1.0 - depth) * 4.5;
+            float ridgeH = (0.055 * z) * (
+              sin(pa.x * freq + fk * 2.3 + u_seed)
+              + 0.45 * cos(pa.x * freq * 2.1 - fk * 1.4)
+            );
+            float d = pa.y - (yBase + ridgeH);
+            if (d < 0.0) outVal *= 0.25;
+            float crest = smoothstep(0.016, 0.002, abs(d));
+            outVal = max(outVal, crest * (0.45 + 0.55 * z));
+          }
+          return clamp(outVal, 0.0, 0.92);
+        } else if (fid == 19) {
+          // Supernova Quasar (black hole accretion disk + photon ring + polar jets)
+          float tilt = 0.25 * sin(t * 0.4 + u_seed);
+          float ct = cos(tilt), st = sin(tilt);
+          vec2 qp = mat2(ct, -st, st, ct) * pa;
+          float rr = length(qp);
+          float holeMask = smoothstep(0.11, 0.15, rr);
+          float photonRing = exp(-abs(rr - 0.145) * 42.0) * 0.90;
+          vec2 dp = vec2(qp.x, qp.y * 3.4);
+          float dr = length(dp);
+          float dAng = atan(dp.y, dp.x);
+          float swirl = 0.5 + 0.5 * sin(dAng * 4.0 - dr * 22.0 + t * 3.8);
+          float disk = smoothstep(0.68, 0.16, dr) * smoothstep(0.11, 0.19, dr) * (0.45 + 0.55 * swirl);
+          float jet = exp(-abs(qp.x) * 32.0) * smoothstep(0.14, 0.35, abs(qp.y)) * exp(-abs(qp.y) * 1.4);
+          jet *= 0.65 + 0.35 * sin(abs(qp.y) * 24.0 - t * 6.0);
+          return clamp((disk * 0.65 + jet * 0.72) * holeMask + photonRing, 0.0, 0.94);
+        } else if (fid == 20) {
+          // Spirograph Laser (multi-harmonic hypotrochoid neon ribbons)
+          float rr = length(pa);
+          float a = atan(pa.y, pa.x);
+          float acc = 0.0;
+          for (int k = 0; k < 3; k++) {
+            float fk = float(k);
+            float n1 = 3.0 + fk * 2.0;
+            float n2 = 5.0 + fk * 3.0;
+            float targetR = 0.24 + 0.14 * cos(a * n1 + t * (1.2 + fk * 0.4) + u_seed)
+                                 + 0.07 * sin(a * n2 - t * 1.7 + fk);
+            float dCurve = abs(rr - abs(targetR));
+            acc += clamp(0.008 / (dCurve + 0.007), 0.0, 0.78);
+          }
+          return clamp(acc * 0.55, 0.0, 0.92);
+        } else if (fid == 21) {
+          // Firefly Swarm (orbiting glowing comet particles)
+          float acc = 0.0;
+          for (int k = 0; k < 16; k++) {
+            if (u_quality < 0.5 && k >= 10) break;
+            float fk = float(k) + 1.0;
+            vec2 pos = vec2(
+              0.44 * sin(t * (0.55 + fk * 0.09) + fk * 1.7 + u_seed) * cos(t * 0.23 + fk),
+              0.44 * cos(t * (0.48 + fk * 0.11) + fk * 2.3)
+            );
+            float d2 = dot(pa - pos, pa - pos);
+            acc += clamp(0.00085 / (d2 + 0.00055), 0.0, 0.85);
+          }
+          return clamp(acc * 0.60, 0.0, 0.94);
+        } else if (fid == 22) {
+          // Interference Moire (3-source drifting wave interference)
+          vec2 c1 = 0.30 * vec2(cos(t * 0.65 + u_seed), sin(t * 0.52));
+          vec2 c2 = 0.30 * vec2(cos(t * 0.51 + 2.09), sin(t * 0.68 + 1.1));
+          vec2 c3 = 0.26 * vec2(sin(t * 0.44 + 4.18), cos(t * 0.57 + u_seed));
+          float w = sin(length(pa - c1) * 34.0 - t * 3.4)
+                  + sin(length(pa - c2) * 34.0 - t * 3.1)
+                  + sin(length(pa - c3) * 28.0 + t * 2.6);
+          float fringe = pow(abs(w) / 3.0, 1.5);
+          return clamp(smoothstep(0.28, 0.92, fringe) * 0.78, 0.0, 0.88);
         } else if (fid == 1) {
-          vec2 h = vec2(p.x * 9.0 + sin(p.y * 7.0 + t) * 1.4, p.y * 9.0 + cos(p.x * 7.0 - t) * 1.4);
+          vec2 h = vec2(pa.x * 9.0 + sin(pa.y * 7.0 + t) * 1.4, pa.y * 9.0 + cos(pa.x * 7.0 - t) * 1.4);
           float grid = abs(sin(h.x * 3.14159) * cos(h.y * 3.14159));
           return smoothstep(0.55, 0.95, grid) * 0.55;
         } else if (fid == 2) {
-          float a = atan(p.y, p.x);
+          float a = atan(pa.y, pa.x);
           float rays = pow(abs(cos(a * 8.0 + t * 1.5)), 8.0);
           float pulses = 0.5 + 0.5 * sin(r * 16.0 - t * 4.0);
           return rays * (0.35 + 0.65 * pulses) * 0.65;
         } else if (fid == 3) {
-          float rings = pow(0.5 + 0.5 * cos(r * 14.0 - t * 2.4 + sin(atan(p.y, p.x) * 6.0) * 0.7), 4.0);
+          float rings = pow(0.5 + 0.5 * cos(r * 14.0 - t * 2.4 + sin(atan(pa.y, pa.x) * 6.0) * 0.7), 4.0);
           return rings * 0.55;
         } else {
           float scale = 1.0 + 0.25 * sin(t * 0.8 + u_seed);
-          vec2 q = p / scale;
+          vec2 q = pa / scale;
           float a = atan(q.y, q.x);
           float lobes = sin(a * 5.0 + t * 1.4) * cos(r * 12.0 - t * 2.0 + u_seed);
           return smoothstep(0.45, 0.92, abs(lobes)) * 0.52;
@@ -1001,65 +1512,70 @@
 
       void main() {
         float blend = smoothstep(0.0, 1.0, clamp(u_fieldMix, 0.0, 1.0));
+        vec2 aspectScale = u_res / max(min(u_res.x, u_res.y), 1.0);
+
+        // True isotropic circular coordinate space (fixes mobile portrait & ultrawide stretch)
+        vec2 centered = (v_uv - 0.5) * aspectScale - u_pointer * 0.10;
+        vec2 folded = applyMirror(centered, u_folds);
+        float rad = length(folded) * 1.414;
+
         float insaneWeight = fieldWeight(4, blend);
         float wMoebius = fieldWeight(5, blend);
         float wCathedral = fieldWeight(6, blend);
         float wCrystal = fieldWeight(7, blend);
-        float wMandelbox = fieldWeight(8, blend);
         float wReaction = fieldWeight(9, blend);
-
-        vec2 centered = (v_uv - 0.5 - u_pointer * 0.08);
-        vec2 folded = applyMirror(centered, u_folds);
-        float rad = length(folded) * 1.414;
 
         float insaneWarp = insaneWeight * sin(rad * 10.0 - u_time * 2.2) * 0.25;
         float ang = u_rot * (0.4 + rad * 1.2) + insaneWarp;
         float cs = cos(ang);
         float sn = sin(ang);
-        vec2 warpedCenter = mat2(cs, -sn, sn, cs) * (folded / u_zoom);
+        vec2 warpedIso = mat2(cs, -sn, sn, cs) * (folded / u_zoom);
 
         if (wMoebius > 0.001) {
           vec2 pole = 0.26 * vec2(cos(u_time * 0.52 + u_seed), sin(u_time * 0.41 + u_seed));
           vec2 d1 = folded - pole;
           vec2 d2 = folded + pole;
           vec2 dipoleFlow = (d1 / max(dot(d1, d1), 0.03) - d2 / max(dot(d2, d2), 0.03));
-          warpedCenter += clamp(dipoleFlow * 0.0012, vec2(-0.010), vec2(0.010)) * wMoebius;
+          warpedIso += clamp(dipoleFlow * 0.0012, vec2(-0.010), vec2(0.010)) * wMoebius;
         }
 
         if (wCathedral > 0.001) {
-          warpedCenter.y -= 0.0032 * wCathedral;
-          warpedCenter.x += sin(folded.y * 12.0 + u_time * 1.8) * 0.0020 * wCathedral;
+          warpedIso.y -= 0.0032 * wCathedral;
+          warpedIso.x += sin(folded.y * 12.0 + u_time * 1.8) * 0.0020 * wCathedral;
         }
 
         if (wCrystal > 0.001) {
           float qAng = floor(atan(folded.y, folded.x) * 4.0) / 4.0;
-          warpedCenter += vec2(cos(qAng), sin(qAng)) * 0.0038 * sin(rad * 14.0 + u_time * 1.6) * wCrystal;
+          warpedIso += vec2(cos(qAng), sin(qAng)) * 0.0038 * sin(rad * 14.0 + u_time * 1.6) * wCrystal;
         }
 
-        vec2 uv = clamp(warpedCenter + 0.5 + u_pointer * 0.08, vec2(0.001), vec2(0.999));
+        vec2 uv = clamp((warpedIso + u_pointer * 0.10) / aspectScale + 0.5, vec2(0.001), vec2(0.999));
 
         float pulse = sin(u_time * 5.0 + u_seed) + u_audioEnergy * 0.8;
-        float blurScale = mix(0.75, 1.05, insaneWeight);
-        blurScale *= mix(1.0, 0.30, wMoebius);
-        blurScale *= mix(1.0, 0.12, wMandelbox);
-        blurScale *= mix(1.0, 0.35, wCathedral);
-        blurScale *= mix(1.0, 0.35, wCrystal);
-        blurScale *= mix(1.0, 0.35, wReaction);
-        float blur = pulse * rad * blurScale;
-        vec2 d = vec2(0.011, 0.011) * blur;
+        float blur = pulse * rad * u_blurScale;
+        vec2 d = (vec2(0.011) / aspectScale) * blur;
 
         vec3 ret = samplePrev(uv);
         if (abs(blur) > 0.002) {
-          ret = 0.125 * (
-            samplePrev(uv + vec2(-d.x, -d.y)) +
-            samplePrev(uv + vec2( d.x,  d.y)) +
-            samplePrev(uv + vec2(-d.x,  d.y)) +
-            samplePrev(uv + vec2( d.x, -d.y)) +
-            samplePrev(uv + vec2( 0.0, -d.y)) +
-            samplePrev(uv + vec2( 0.0,  d.y)) +
-            samplePrev(uv + vec2(-d.x,  0.0)) +
-            samplePrev(uv + vec2( d.x,  0.0))
-          );
+          if (u_quality < 0.5) {
+            ret = 0.25 * (
+              samplePrev(uv + vec2(-d.x, 0.0)) +
+              samplePrev(uv + vec2( d.x, 0.0)) +
+              samplePrev(uv + vec2(0.0, -d.y)) +
+              samplePrev(uv + vec2(0.0,  d.y))
+            );
+          } else {
+            ret = 0.125 * (
+              samplePrev(uv + vec2(-d.x, -d.y)) +
+              samplePrev(uv + vec2( d.x,  d.y)) +
+              samplePrev(uv + vec2(-d.x,  d.y)) +
+              samplePrev(uv + vec2( d.x, -d.y)) +
+              samplePrev(uv + vec2( 0.0, -d.y)) +
+              samplePrev(uv + vec2( 0.0,  d.y)) +
+              samplePrev(uv + vec2(-d.x,  0.0)) +
+              samplePrev(uv + vec2( d.x,  0.0))
+            );
+          }
         }
 
         if (wReaction > 0.001) {
@@ -1079,21 +1595,21 @@
         float l = lum(ret);
         float t1 = sin(u_time * 18.0);
         float t2 = sin(-u_time * 18.0);
-        float threshGain = 0.35 * (1.0 - 0.85 * wMandelbox) * (1.0 - 0.65 * wMoebius) * (1.0 - 0.55 * wReaction);
-        ret -= -(step(t1, l)) * ret * blur * threshGain + (step(t2, l)) * ret * blur * threshGain;
+        ret -= -(step(t1, l)) * ret * blur * u_threshScale + (step(t2, l)) * ret * blur * u_threshScale;
 
-        float patA = evalField(u_fieldFrom, folded, rad, u_time);
-        float patB = evalField(u_fieldTo, folded, rad, u_time);
-        float pat = mix(patA, patB, blend) * (1.0 + u_audioEnergy * 0.45);
+        // Only evaluate active field(s) — cuts fragment shader work in half when not morphing
+        float pat = 0.0;
+        if (blend < 0.999) {
+          pat += evalField(u_fieldFrom, folded, rad, u_time) * (1.0 - blend);
+        }
+        if (blend > 0.001) {
+          pat += evalField(u_fieldTo, folded, rad, u_time) * blend;
+        }
+        pat *= (1.0 + u_audioEnergy * 0.45);
 
         vec3 col = 0.5 + 0.5 * cos(u_time * 1.15 + u_seed + vec3(0.0, 2.094, 4.188) + rad * 3.0);
 
-        float decay = mix(0.96, 0.64, wMandelbox);
-        decay = mix(decay, 0.74, wMoebius);
-        decay = mix(decay, 0.82, wCathedral);
-        decay = mix(decay, 0.80, wCrystal);
-        decay = mix(decay, 0.93, wReaction);
-        ret = ret * decay + col * pat;
+        ret = ret * u_decay + col * pat;
         ret = clamp(ret, 0.0, 2.4);
 
         gl_FragColor = vec4(ret, 1.0);
@@ -1109,16 +1625,17 @@
       uniform float u_wireGain;
       uniform float u_baseHueNorm;
       uniform float u_spectrumSpread;
-      uniform int u_fieldFrom;
-      uniform int u_fieldTo;
+      uniform int u_styleFrom;
+      uniform int u_styleTo;
       uniform float u_fieldMix;
+      uniform float u_quality;
 
       vec3 getPx(vec2 p) {
         return texture2D(u_tex, clamp(p, vec2(0.001), vec2(0.999))).rgb;
       }
 
-      float fieldWeight(int target, float blend) {
-        return mix(u_fieldFrom == target ? 1.0 : 0.0, u_fieldTo == target ? 1.0 : 0.0, blend);
+      float styleWeight(int target, float blend) {
+        return mix(u_styleFrom == target ? 1.0 : 0.0, u_styleTo == target ? 1.0 : 0.0, blend);
       }
 
       float hash21(vec2 p) {
@@ -1135,16 +1652,19 @@
 
       void main() {
         vec2 texel = 1.0 / max(u_res, vec2(1.0));
+        vec2 aspectScale = u_res / max(min(u_res.x, u_res.y), 1.0);
         vec2 uv = v_uv;
 
         float d = texel.x * 1.0;
         vec3 dx = (getPx(uv + vec2(d, 0.0)) - getPx(uv - vec2(d, 0.0))) * 8.0;
         d = texel.x * 2.0;
         dx += (getPx(uv + vec2(d, 0.0)) - getPx(uv - vec2(d, 0.0))) * 4.0;
-        d = texel.x * 3.0;
-        dx += (getPx(uv + vec2(d, 0.0)) - getPx(uv - vec2(d, 0.0))) * 2.0;
-        d = texel.x * 4.0;
-        dx += (getPx(uv + vec2(d, 0.0)) - getPx(uv - vec2(d, 0.0)));
+        if (u_quality > 0.5) {
+          d = texel.x * 3.0;
+          dx += (getPx(uv + vec2(d, 0.0)) - getPx(uv - vec2(d, 0.0))) * 2.0;
+          d = texel.x * 4.0;
+          dx += (getPx(uv + vec2(d, 0.0)) - getPx(uv - vec2(d, 0.0)));
+        }
 
         vec3 pxBase = getPx(uv);
         float wireMask = clamp(abs(dx.x) * 0.24 * u_wireGain, 0.0, 1.4);
@@ -1171,42 +1691,43 @@
         vec3 ret = c1 + c2 * 0.65 + c3 * 0.45;
 
         float blend = smoothstep(0.0, 1.0, clamp(u_fieldMix, 0.0, 1.0));
-        float insaneWeight = fieldWeight(4, blend);
-        float wMoebius = fieldWeight(5, blend);
-        float wCathedral = fieldWeight(6, blend);
-        float wCrystal = fieldWeight(7, blend);
-        float wMandelbox = fieldWeight(8, blend);
-        float wReaction = fieldWeight(9, blend);
+        float wInsane   = styleWeight(1, blend);
+        float wCrisp    = styleWeight(2, blend);
+        float wCaustic  = styleWeight(3, blend);
+        float wJewel    = styleWeight(4, blend);
+        float wStarVoid = styleWeight(5, blend);
+        float wLiquid   = styleWeight(6, blend);
 
-        if (insaneWeight > 0.001) {
-          ret += hsv2rgb(vec3(fract(h1 + 0.25 * u_spectrumSpread), 1.0, 1.0)) * clamp(wireMask * 0.55, 0.0, 0.9) * insaneWeight;
+        if (wInsane > 0.001) {
+          ret += hsv2rgb(vec3(fract(h1 + 0.25 * u_spectrumSpread), 1.0, 1.0)) * clamp(wireMask * 0.55, 0.0, 0.9) * wInsane;
         }
 
-        if (wMoebius > 0.001) {
+        if (wCrisp > 0.001) {
           float edgeCrisp = pow(clamp(wireMask, 0.0, 1.0), 1.35);
-          vec3 darkCrisp = pow(clamp(ret * 0.72, 0.0, 2.0), vec3(1.35));
-          ret = mix(ret, darkCrisp + hsv2rgb(vec3(fract(h2 + 0.18 * u_spectrumSpread), 0.9, 1.0)) * edgeCrisp * 0.75, wMoebius);
+          vec3 darkCrisp = pow(clamp(ret * 0.70, 0.0, 2.0), vec3(1.38));
+          ret = mix(ret, darkCrisp + hsv2rgb(vec3(fract(h2 + 0.18 * u_spectrumSpread), 0.9, 1.0)) * edgeCrisp * 0.72, wCrisp);
         }
 
-        if (wCathedral > 0.001) {
+        if (wCaustic > 0.001) {
           float causticRim = clamp(length(gdx.xy) + length(gdy.xy), 0.0, 1.2);
           float archBeam = smoothstep(0.0, 1.0, 1.0 - uv.y) * 0.22;
-          vec3 deepVault = pow(clamp(ret * 0.80, 0.0, 2.2), vec3(1.25));
-          ret = mix(ret, deepVault + hsv2rgb(vec3(h2, 0.80, 1.0)) * (causticRim * 0.42 + archBeam * intensity), wCathedral);
+          vec3 deepVault = pow(clamp(ret * 0.78, 0.0, 2.2), vec3(1.25));
+          ret = mix(ret, deepVault + hsv2rgb(vec3(h2, 0.80, 1.0)) * (causticRim * 0.42 + archBeam * intensity), wCaustic);
         }
 
-        if (wCrystal > 0.001) {
+        if (wJewel > 0.001) {
           vec3 jewelBase = pow(clamp(ret * 0.62, 0.0, 2.0), vec3(1.65));
           float glint = pow(clamp(wireMask * 0.62 + length(gdx.xy) * 0.55, 0.0, 1.0), 2.4);
           vec3 facetSpec = hsv2rgb(vec3(fract(h2 + 0.22 * u_spectrumSpread), 0.88, 1.0)) * glint * 0.68;
-          ret = mix(ret, jewelBase + facetSpec + vec3(glint * glint * 0.32), wCrystal);
+          ret = mix(ret, jewelBase + facetSpec + vec3(glint * glint * 0.32), wJewel);
         }
 
-        if (wMandelbox > 0.001) {
+        if (wStarVoid > 0.001) {
           float rawStruct = dot(pxBase, vec3(0.35, 0.35, 0.30));
-          vec3 depthTint = hsv2rgb(vec3(h1, 0.86, clamp(rawStruct * 1.15, 0.0, 1.0)));
-          vec3 rimGlow = hsv2rgb(vec3(h2, 0.92, clamp(wireMask * 0.95, 0.0, 1.0)));
-          vec2 starGrid = uv * 74.0 + vec2(u_colorTime * 0.12, -u_colorTime * 0.08);
+          vec3 depthTint = hsv2rgb(vec3(h1, 0.88, clamp(rawStruct * 1.18, 0.0, 1.0)));
+          vec3 rimGlow = hsv2rgb(vec3(h2, 0.92, clamp(wireMask * 0.90, 0.0, 1.0)));
+          // Aspect-corrected circular stars on portrait mobile & landscape desktop
+          vec2 starGrid = (uv - 0.5) * aspectScale * 54.0 + vec2(u_colorTime * 0.12, -u_colorTime * 0.08);
           vec2 cellId = floor(starGrid);
           vec2 cellUv = fract(starGrid) - 0.5;
           float rnd = hash21(cellId);
@@ -1214,15 +1735,15 @@
           float twinkle = 0.65 + 0.35 * sin(u_colorTime * 4.5 + rnd * 62.8);
           float voidMask = clamp(1.0 - rawStruct * 2.4, 0.0, 1.0);
           vec3 spaceBg = hsv2rgb(vec3(fract(h3 + 0.5), 0.7, 0.05)) * voidMask;
-          vec3 mandelRet = spaceBg + depthTint * 1.15 + rimGlow * 0.65 + vec3(0.88, 0.94, 1.0) * star * twinkle * voidMask * 1.8;
-          ret = mix(ret, mandelRet, wMandelbox);
+          vec3 voidRet = spaceBg + depthTint * 1.15 + rimGlow * 0.62 + vec3(0.88, 0.94, 1.0) * star * twinkle * voidMask * 1.75;
+          ret = mix(ret, voidRet, wStarVoid);
         }
 
-        if (wReaction > 0.001) {
+        if (wLiquid > 0.001) {
           vec3 surfNorm = normalize(vec3(gdx.x * 3.0, gdy.x * 3.0, 0.35));
           vec3 lightDir = normalize(vec3(cos(u_colorTime * 0.6), sin(u_colorTime * 0.5), 0.8));
           float spec = pow(max(dot(surfNorm, lightDir), 0.0), 6.0);
-          ret += hsv2rgb(vec3(h3, 0.55, 1.0)) * spec * 0.55 * wReaction;
+          ret += hsv2rgb(vec3(h3, 0.55, 1.0)) * spec * 0.55 * wLiquid;
         }
 
         ret = ret / (1.0 + ret * 0.38);
@@ -1258,15 +1779,49 @@
     const warpProg = createProgram(WARP_FRAG_SRC);
     const compProg = createProgram(COMP_FRAG_SRC);
 
+    // Cache all uniform & attribute locations once (avoids per-frame driver lookups)
+    const WARP_LOC = {
+      a_pos: gl.getAttribLocation(warpProg, 'a_pos'),
+      u_prev: gl.getUniformLocation(warpProg, 'u_prev'),
+      u_res: gl.getUniformLocation(warpProg, 'u_res'),
+      u_time: gl.getUniformLocation(warpProg, 'u_time'),
+      u_zoom: gl.getUniformLocation(warpProg, 'u_zoom'),
+      u_rot: gl.getUniformLocation(warpProg, 'u_rot'),
+      u_pointer: gl.getUniformLocation(warpProg, 'u_pointer'),
+      u_fieldFrom: gl.getUniformLocation(warpProg, 'u_fieldFrom'),
+      u_fieldTo: gl.getUniformLocation(warpProg, 'u_fieldTo'),
+      u_fieldMix: gl.getUniformLocation(warpProg, 'u_fieldMix'),
+      u_folds: gl.getUniformLocation(warpProg, 'u_folds'),
+      u_seed: gl.getUniformLocation(warpProg, 'u_seed'),
+      u_audioEnergy: gl.getUniformLocation(warpProg, 'u_audioEnergy'),
+      u_quality: gl.getUniformLocation(warpProg, 'u_quality'),
+      u_decay: gl.getUniformLocation(warpProg, 'u_decay'),
+      u_blurScale: gl.getUniformLocation(warpProg, 'u_blurScale'),
+      u_threshScale: gl.getUniformLocation(warpProg, 'u_threshScale')
+    };
+
+    const COMP_LOC = {
+      a_pos: gl.getAttribLocation(compProg, 'a_pos'),
+      u_tex: gl.getUniformLocation(compProg, 'u_tex'),
+      u_res: gl.getUniformLocation(compProg, 'u_res'),
+      u_colorTime: gl.getUniformLocation(compProg, 'u_colorTime'),
+      u_wireGain: gl.getUniformLocation(compProg, 'u_wireGain'),
+      u_baseHueNorm: gl.getUniformLocation(compProg, 'u_baseHueNorm'),
+      u_spectrumSpread: gl.getUniformLocation(compProg, 'u_spectrumSpread'),
+      u_styleFrom: gl.getUniformLocation(compProg, 'u_styleFrom'),
+      u_styleTo: gl.getUniformLocation(compProg, 'u_styleTo'),
+      u_fieldMix: gl.getUniformLocation(compProg, 'u_fieldMix'),
+      u_quality: gl.getUniformLocation(compProg, 'u_quality')
+    };
+
     const quadBuf = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
 
-    function bindQuad(prog) {
-      const loc = gl.getAttribLocation(prog, 'a_pos');
-      gl.enableVertexAttribArray(loc);
+    function bindQuad(posLoc) {
+      gl.enableVertexAttribArray(posLoc);
       gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
-      gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+      gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 0, 0);
     }
 
     let rtWidth = 320;
@@ -1275,7 +1830,7 @@
     const rtFramebuffers = [gl.createFramebuffer(), gl.createFramebuffer()];
 
     function initRenderTargets(w, h) {
-      rtWidth = Math.max(128, w);
+      rtWidth = Math.max(96, w);
       rtHeight = Math.max(96, h);
       for (let i = 0; i < 2; i++) {
         gl.bindTexture(gl.TEXTURE_2D, rtTextures[i]);
@@ -1298,15 +1853,31 @@
     let viewH = 1;
 
     function resize() {
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-      viewW = Math.max(1, Math.floor(window.innerWidth * dpr));
-      viewH = Math.max(1, Math.floor(window.innerHeight * dpr));
+      const maxDpr = STATE.mobilePerfMode ? 1.0 : 1.5;
+      const dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
+      const cssW = window.innerWidth;
+      const cssH = window.innerHeight;
+      viewW = Math.max(1, Math.floor(cssW * dpr));
+      viewH = Math.max(1, Math.floor(cssH * dpr));
       glCanvas.width = viewW;
       glCanvas.height = viewH;
-      initRenderTargets(Math.floor(viewW * STATE.renderScale), Math.floor(viewH * STATE.renderScale));
+
+      // Preserve exact screen aspect ratio while capping internal FBO pixels for mobile smoothness
+      const scale = STATE.renderScale;
+      let targetW = Math.floor(viewW * scale);
+      let targetH = Math.floor(viewH * scale);
+      const maxDim = STATE.mobilePerfMode ? 420 : 960;
+      const longest = Math.max(targetW, targetH, 1);
+      if (longest > maxDim) {
+        const k = maxDim / longest;
+        targetW = Math.floor(targetW * k);
+        targetH = Math.floor(targetH * k);
+      }
+      initRenderTargets(targetW, targetH);
     }
 
     window.addEventListener('resize', resize);
+    window.addEventListener('orientationchange', () => setTimeout(resize, 150));
     resize();
 
     /**
@@ -1559,7 +2130,7 @@
 
     /**
      * ============================================================================
-     * TABS, UI, MORPH ENGINE & CONTROLS
+     * COLLAPSIBLE THEME GROUPS UI, MORPH ENGINE & CONTROLS
      * ============================================================================
      */
     const drawer = document.getElementById('drawer');
@@ -1583,7 +2154,102 @@
       });
     });
 
-    const themeButtons = Array.from(document.querySelectorAll('.theme-btn'));
+    const themeGroupsEl = document.getElementById('themeGroups');
+    const activeThemeLabel = document.getElementById('activeThemeLabel');
+    const activeCategoryLabel = document.getElementById('activeCategoryLabel');
+    const prevThemeBtn = document.getElementById('prevThemeBtn');
+    const nextThemeBtn = document.getElementById('nextThemeBtn');
+    const toggleAllGroupsBtn = document.getElementById('toggleAllGroupsBtn');
+
+    const groupElements = {};
+    const themeButtons = [];
+
+    function buildThemeGroupsUI() {
+      themeGroupsEl.innerHTML = '';
+      THEME_CATEGORIES.forEach((cat) => {
+        const group = document.createElement('div');
+        group.className = 'theme-group' + (cat.defaultOpen ? ' open' : '');
+        group.dataset.category = cat.id;
+
+        const header = document.createElement('div');
+        header.className = 'theme-group-header';
+
+        const left = document.createElement('div');
+        left.className = 'group-left';
+        left.innerHTML = `
+          <span class="group-chevron">&#9656;</span>
+          <span class="group-title">${cat.label}</span>
+          <span class="group-count">${cat.themes.length}</span>
+          <span class="group-active-dot" aria-hidden="true"></span>
+        `;
+
+        const cycleWrap = document.createElement('label');
+        cycleWrap.className = 'group-cycle-wrap';
+        cycleWrap.title = 'Include this category in Morph & Random Shift cycling';
+        const cycleCb = document.createElement('input');
+        cycleCb.type = 'checkbox';
+        cycleCb.checked = CATEGORY_CYCLE_ENABLED[cat.id];
+        cycleCb.addEventListener('click', (e) => e.stopPropagation());
+        cycleCb.addEventListener('change', (e) => {
+          e.stopPropagation();
+          CATEGORY_CYCLE_ENABLED[cat.id] = cycleCb.checked;
+        });
+        cycleWrap.appendChild(cycleCb);
+        const cycleTxt = document.createElement('span');
+        cycleTxt.textContent = 'Cycle';
+        cycleWrap.appendChild(cycleTxt);
+        cycleWrap.addEventListener('click', (e) => e.stopPropagation());
+
+        header.appendChild(left);
+        header.appendChild(cycleWrap);
+        header.addEventListener('click', (e) => {
+          e.stopPropagation();
+          group.classList.toggle('open');
+          updateToggleAllLabel();
+        });
+
+        const body = document.createElement('div');
+        body.className = 'theme-group-body';
+        const grid = document.createElement('div');
+        grid.className = 'theme-grid';
+
+        cat.themes.forEach((t) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'theme-btn' + (t.fullSpan ? ' full-span' : '') + (t.insane ? ' insane-btn' : '');
+          btn.dataset.theme = t.key;
+          btn.innerHTML = `${t.name}<span class="theme-sub">${t.sub}</span>`;
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            applyPreset(t.key);
+          });
+          grid.appendChild(btn);
+          themeButtons.push(btn);
+        });
+
+        body.appendChild(grid);
+        group.appendChild(header);
+        group.appendChild(body);
+        themeGroupsEl.appendChild(group);
+        groupElements[cat.id] = group;
+      });
+      updateToggleAllLabel();
+    }
+
+    function updateToggleAllLabel() {
+      const allOpen = Object.values(groupElements).every((el) => el.classList.contains('open'));
+      toggleAllGroupsBtn.textContent = allOpen ? 'Fold' : 'All';
+    }
+
+    toggleAllGroupsBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const allOpen = Object.values(groupElements).every((el) => el.classList.contains('open'));
+      Object.values(groupElements).forEach((el) => el.classList.toggle('open', !allOpen));
+      updateToggleAllLabel();
+    });
+
+    buildThemeGroupsUI();
+
     const morphToggle = document.getElementById('morphToggle');
     const morphVisuals = document.getElementById('morphVisuals');
     const morphSpeed = document.getElementById('morphSpeed');
@@ -1606,6 +2272,7 @@
     const valWire = document.getElementById('valWire');
     const valScale = document.getElementById('valScale');
 
+    const mobilePerfToggle = document.getElementById('mobilePerfToggle');
     const mouseEnabledToggle = document.getElementById('mouseEnabledToggle');
     const mouseInvertXToggle = document.getElementById('mouseInvertXToggle');
     const mouseInvertYToggle = document.getElementById('mouseInvertYToggle');
@@ -1651,6 +2318,19 @@
       }
     });
 
+    function highlightTheme(key) {
+      STATE.activeThemeKey = key;
+      const info = THEME_INFO[key];
+      themeButtons.forEach((b) => b.classList.toggle('active', b.dataset.theme === key));
+      Object.keys(groupElements).forEach((cid) => {
+        groupElements[cid].classList.toggle('has-active', Boolean(info && info.categoryId === cid));
+      });
+      if (info) {
+        activeThemeLabel.textContent = info.name;
+        activeCategoryLabel.textContent = info.categoryLabel;
+      }
+    }
+
     function syncUI() {
       morphToggle.textContent = STATE.morphEnabled ? 'ON' : 'OFF';
       morphToggle.classList.toggle('on', STATE.morphEnabled);
@@ -1674,6 +2354,9 @@
       valWire.textContent = `${STATE.wireGain.toFixed(1)}`;
       valScale.textContent = `${STATE.renderScale.toFixed(2)}x`;
 
+      mobilePerfToggle.textContent = STATE.mobilePerfMode ? 'ON' : 'OFF';
+      mobilePerfToggle.classList.toggle('on', STATE.mobilePerfMode);
+
       mouseEnabledToggle.textContent = STATE.mouseEnabled ? 'ON' : 'OFF';
       mouseEnabledToggle.classList.toggle('on', STATE.mouseEnabled);
       mouseInvertXToggle.textContent = STATE.mouseInvertX ? 'ON' : 'OFF';
@@ -1690,39 +2373,38 @@
       audColor.checked = STATE.audColor;
       audMorph.checked = STATE.audMorph;
 
+      highlightTheme(STATE.activeThemeKey);
       drawColorWheel();
     }
 
-    function highlightThemeForField(fid) {
-      const key = fid === 0 && Math.round(STATE.mirrorFolds) === 0 ? 'rawSwirl' : (FIELD_TO_THEME[fid] || '');
-      themeButtons.forEach((b) => b.classList.toggle('active', b.dataset.theme === key));
-    }
-
     function pickNewMorphTargets(pickField = false) {
-      const mirrors = [0, 2, 3, 4, 6, 8, 10, 12];
-      MORPH_TARGET.mirrorFolds = mirrors[Math.floor(Math.random() * mirrors.length)];
-      MORPH_TARGET.wireGain = 0.65 + Math.random() * 1.35;
+      const pool = getCyclePoolThemes();
+      const nextKey = pool[Math.floor(Math.random() * pool.length)];
+      const nextPreset = PRESETS[nextKey] || PRESETS.kaleidoMelt;
+
+      const mirrors = [0, 0, 0, 2, 3, 4, 6, 8, 10, 12];
+      MORPH_TARGET.mirrorFolds = Math.random() < 0.55 ? nextPreset.mirrorFolds : mirrors[Math.floor(Math.random() * mirrors.length)];
+      MORPH_TARGET.wireGain = 0.7 + Math.random() * 1.25;
       MORPH_TARGET.zoomRate = 1.001 + Math.random() * 0.0035;
-      MORPH_TARGET.rotRate = (Math.random() * 0.003 - 0.0015) || 0.0006;
+      MORPH_TARGET.rotRate = (Math.random() * 0.0024 - 0.0012) || 0.0005;
       MORPH_TARGET.seedPhase += 0.6 + Math.random() * 1.4;
 
-      MORPH_TARGET.speed = Math.random() * 0.45;
-      MORPH_TARGET.colorSpeed = Math.random() * 0.55;
+      MORPH_TARGET.speed = 0.12 + Math.random() * 0.30;
+      MORPH_TARGET.colorSpeed = 0.12 + Math.random() * 0.38;
 
       MORPH_TARGET.baseHue = Math.floor(Math.random() * 360);
-      MORPH_TARGET.spectrumSpread = Math.random();
+      MORPH_TARGET.spectrumSpread = 0.35 + Math.random() * 0.65;
 
       if (pickField) {
-        const nextF = ALL_FIELDS[Math.floor(Math.random() * ALL_FIELDS.length)];
-        setTargetField(nextF);
-        STATE.fieldId = nextF;
-        highlightThemeForField(nextF);
+        setTargetField(nextPreset.fieldId);
+        STATE.fieldId = nextPreset.fieldId;
+        highlightTheme(nextKey);
       }
     }
 
     function stepMorph(dt) {
       if (FIELD_TRANSITION.mix < 1.0) {
-        const fadeSpeed = Math.max(0.18, STATE.morphRate * 1.15);
+        const fadeSpeed = Math.max(0.22, STATE.morphRate * 1.25);
         FIELD_TRANSITION.mix = Math.min(1.0, FIELD_TRANSITION.mix + dt * fadeSpeed);
       }
 
@@ -1798,6 +2480,14 @@
       valMorphRate.textContent = STATE.morphRate <= 0.005 ? 'Frozen' : STATE.morphRate.toFixed(2);
     });
 
+    mobilePerfToggle.addEventListener('click', (e) => {
+      e.stopPropagation();
+      STATE.mobilePerfMode = !STATE.mobilePerfMode;
+      STATE.renderScale = STATE.mobilePerfMode ? Math.min(STATE.renderScale, 0.35) : Math.max(STATE.renderScale, 0.45);
+      resize();
+      syncUI();
+    });
+
     mouseEnabledToggle.addEventListener('click', (e) => {
       e.stopPropagation();
       STATE.mouseEnabled = !STATE.mouseEnabled;
@@ -1850,18 +2540,28 @@
       const p = PRESETS[key] || PRESETS.kaleidoMelt;
       Object.assign(STATE, p);
       Object.assign(MORPH_TARGET, p);
+      STATE.activeThemeKey = key;
       STATE.seedPhase += 1.2;
       MORPH_TARGET.seedPhase = STATE.seedPhase;
       setTargetField(p.fieldId);
-      themeButtons.forEach((b) => b.classList.toggle('active', b.dataset.theme === key));
       syncUI();
     }
 
-    themeButtons.forEach((b) => {
-      b.addEventListener('click', (e) => {
-        e.stopPropagation();
-        applyPreset(b.dataset.theme);
-      });
+    function stepTheme(dir) {
+      const pool = getCyclePoolThemes();
+      const idx = pool.indexOf(STATE.activeThemeKey);
+      const nextIdx = idx === -1 ? 0 : (idx + dir + pool.length) % pool.length;
+      applyPreset(pool[nextIdx]);
+    }
+
+    prevThemeBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      stepTheme(-1);
+    });
+
+    nextThemeBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      stepTheme(1);
     });
 
     ctrlSpectrum.addEventListener('input', () => {
@@ -1901,18 +2601,24 @@
     });
 
     function triggerRandomShift() {
-      const mirrors = [0, 2, 3, 4, 6, 8, 10, 12];
+      const pool = getCyclePoolThemes();
+      let nextKey = pool[Math.floor(Math.random() * pool.length)];
+      if (pool.length > 1 && nextKey === STATE.activeThemeKey) {
+        nextKey = pool[(pool.indexOf(nextKey) + 1 + Math.floor(Math.random() * (pool.length - 1))) % pool.length];
+      }
+      const nextPreset = PRESETS[nextKey] || PRESETS.kaleidoMelt;
+      const mirrors = [0, 0, 0, 2, 3, 4, 6, 8, 10, 12];
 
-      const nextField = ALL_FIELDS[Math.floor(Math.random() * ALL_FIELDS.length)];
-      setTargetField(nextField);
-      STATE.fieldId = nextField;
-      STATE.mirrorFolds = mirrors[Math.floor(Math.random() * mirrors.length)];
-      STATE.speed = Math.round(Math.random() * 0.50 * 100) / 100;
-      STATE.colorSpeed = Math.round(Math.random() * 0.60 * 100) / 100;
-      STATE.wireGain = Math.round((0.5 + Math.random() * 1.6) * 10) / 10;
+      setTargetField(nextPreset.fieldId);
+      STATE.fieldId = nextPreset.fieldId;
+      STATE.activeThemeKey = nextKey;
+      STATE.mirrorFolds = Math.random() < 0.65 ? nextPreset.mirrorFolds : mirrors[Math.floor(Math.random() * mirrors.length)];
+      STATE.speed = Math.round((0.12 + Math.random() * 0.34) * 100) / 100;
+      STATE.colorSpeed = Math.round((0.12 + Math.random() * 0.42) * 100) / 100;
+      STATE.wireGain = Math.round((0.7 + Math.random() * 1.2) * 10) / 10;
       STATE.baseHue = Math.floor(Math.random() * 360);
-      STATE.spectrumSpread = Math.round(Math.random() * 50) / 50;
-      STATE.rotRate = (Math.random() * 0.003 - 0.0015) || 0.0006;
+      STATE.spectrumSpread = Math.round((0.3 + Math.random() * 0.7) * 50) / 50;
+      STATE.rotRate = (Math.random() * 0.0022 - 0.0011) || 0.0005;
       STATE.zoomRate = 1.001 + Math.random() * 0.0035;
       STATE.seedPhase += 0.8 + Math.random() * 1.8;
 
@@ -1929,7 +2635,6 @@
         timer: 0
       });
 
-      highlightThemeForField(nextField);
       syncUI();
     }
 
@@ -1958,8 +2663,10 @@
       recomputePointerTarget();
     });
 
+    let touchMoved = false;
     window.addEventListener('touchmove', (e) => {
-      if (e.touches.length > 0 && !draggingWheel) {
+      if (e.touches.length > 0 && !draggingWheel && !drawer.contains(e.target)) {
+        touchMoved = true;
         pointer.rawX = (e.touches[0].clientX / window.innerWidth - 0.5) * 2;
         pointer.rawY = (e.touches[0].clientY / window.innerHeight - 0.5) * 2;
         recomputePointerTarget();
@@ -1975,12 +2682,26 @@
     });
 
     window.addEventListener('touchstart', (e) => {
-      if (e.touches.length > 0 && !isUiTarget(e.target)) triggerRandomShift();
+      touchMoved = false;
+    }, { passive: true });
+
+    window.addEventListener('touchend', (e) => {
+      if (!touchMoved && e.target && !isUiTarget(e.target)) {
+        triggerRandomShift();
+      }
     }, { passive: true });
 
     window.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
         setDrawerOpen(false);
+        return;
+      }
+      if (e.key === 'ArrowRight') {
+        stepTheme(1);
+        return;
+      }
+      if (e.key === 'ArrowLeft') {
+        stepTheme(-1);
         return;
       }
       if (!e.repeat) triggerRandomShift();
@@ -1998,6 +2719,10 @@
 
     function frame(now) {
       requestAnimationFrame(frame);
+      if (document.hidden) {
+        lastNow = now;
+        return;
+      }
 
       const dt = Math.min(0.05, (now - lastNow) / 1000);
       lastNow = now;
@@ -2016,31 +2741,44 @@
       pointer.x += (pointer.tx - pointer.x) * 0.10;
       pointer.y += (pointer.ty - pointer.y) * 0.10;
 
+      const metaFrom = FIELD_META[FIELD_TRANSITION.from] || FIELD_META[0];
+      const metaTo = FIELD_META[FIELD_TRANSITION.to] || FIELD_META[0];
+      const m = FIELD_TRANSITION.mix;
+      const smoothMix = m * m * (3 - 2 * m);
+      const curDecay = metaFrom.decay + (metaTo.decay - metaFrom.decay) * smoothMix;
+      const curBlurScale = metaFrom.blurScale + (metaTo.blurScale - metaFrom.blurScale) * smoothMix;
+      const curThreshScale = metaFrom.threshScale + (metaTo.threshScale - metaFrom.threshScale) * smoothMix;
+      const quality = STATE.mobilePerfMode ? 0.0 : 1.0;
+
       const writeIdx = 1 - readIdx;
 
       // 1. Warp pass
       gl.bindFramebuffer(gl.FRAMEBUFFER, rtFramebuffers[writeIdx]);
       gl.viewport(0, 0, rtWidth, rtHeight);
       gl.useProgram(warpProg);
-      bindQuad(warpProg);
+      bindQuad(WARP_LOC.a_pos);
 
       const zoomMod = STATE.zoomRate + Math.sin(simTime * 0.7) * 0.0012 + (STATE.audWarpZoom ? AUDIO.bass * 0.006 : 0);
       const rotMod = STATE.rotRate + pointer.x * 0.0025;
 
       gl.activeTexture(gl.TEXTURE0);
       gl.bindTexture(gl.TEXTURE_2D, rtTextures[readIdx]);
-      gl.uniform1i(gl.getUniformLocation(warpProg, 'u_prev'), 0);
-      gl.uniform2f(gl.getUniformLocation(warpProg, 'u_res'), rtWidth, rtHeight);
-      gl.uniform1f(gl.getUniformLocation(warpProg, 'u_time'), simTime);
-      gl.uniform1f(gl.getUniformLocation(warpProg, 'u_zoom'), zoomMod);
-      gl.uniform1f(gl.getUniformLocation(warpProg, 'u_rot'), rotMod);
-      gl.uniform2f(gl.getUniformLocation(warpProg, 'u_pointer'), pointer.x, pointer.y);
-      gl.uniform1i(gl.getUniformLocation(warpProg, 'u_fieldFrom'), FIELD_TRANSITION.from);
-      gl.uniform1i(gl.getUniformLocation(warpProg, 'u_fieldTo'), FIELD_TRANSITION.to);
-      gl.uniform1f(gl.getUniformLocation(warpProg, 'u_fieldMix'), FIELD_TRANSITION.mix);
-      gl.uniform1f(gl.getUniformLocation(warpProg, 'u_folds'), STATE.mirrorFolds);
-      gl.uniform1f(gl.getUniformLocation(warpProg, 'u_seed'), STATE.seedPhase);
-      gl.uniform1f(gl.getUniformLocation(warpProg, 'u_audioEnergy'), warpAudio);
+      gl.uniform1i(WARP_LOC.u_prev, 0);
+      gl.uniform2f(WARP_LOC.u_res, rtWidth, rtHeight);
+      gl.uniform1f(WARP_LOC.u_time, simTime);
+      gl.uniform1f(WARP_LOC.u_zoom, zoomMod);
+      gl.uniform1f(WARP_LOC.u_rot, rotMod);
+      gl.uniform2f(WARP_LOC.u_pointer, pointer.x, pointer.y);
+      gl.uniform1i(WARP_LOC.u_fieldFrom, FIELD_TRANSITION.from);
+      gl.uniform1i(WARP_LOC.u_fieldTo, FIELD_TRANSITION.to);
+      gl.uniform1f(WARP_LOC.u_fieldMix, FIELD_TRANSITION.mix);
+      gl.uniform1f(WARP_LOC.u_folds, STATE.mirrorFolds);
+      gl.uniform1f(WARP_LOC.u_seed, STATE.seedPhase);
+      gl.uniform1f(WARP_LOC.u_audioEnergy, warpAudio);
+      gl.uniform1f(WARP_LOC.u_quality, quality);
+      gl.uniform1f(WARP_LOC.u_decay, curDecay);
+      gl.uniform1f(WARP_LOC.u_blurScale, curBlurScale);
+      gl.uniform1f(WARP_LOC.u_threshScale, curThreshScale);
 
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       readIdx = writeIdx;
@@ -2049,22 +2787,23 @@
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
       gl.viewport(0, 0, viewW, viewH);
       gl.useProgram(compProg);
-      bindQuad(compProg);
+      bindQuad(COMP_LOC.a_pos);
 
       const effectiveWire = STATE.wireGain + wireAudio * 0.85;
       const effectiveHue = (STATE.baseHue + (STATE.audColor ? AUDIO.highs * 35 : 0) + 360) % 360;
 
       gl.activeTexture(gl.TEXTURE0);
       gl.bindTexture(gl.TEXTURE_2D, rtTextures[readIdx]);
-      gl.uniform1i(gl.getUniformLocation(compProg, 'u_tex'), 0);
-      gl.uniform2f(gl.getUniformLocation(compProg, 'u_res'), rtWidth, rtHeight);
-      gl.uniform1f(gl.getUniformLocation(compProg, 'u_colorTime'), colorTime);
-      gl.uniform1f(gl.getUniformLocation(compProg, 'u_wireGain'), effectiveWire);
-      gl.uniform1f(gl.getUniformLocation(compProg, 'u_baseHueNorm'), effectiveHue / 360);
-      gl.uniform1f(gl.getUniformLocation(compProg, 'u_spectrumSpread'), STATE.spectrumSpread);
-      gl.uniform1i(gl.getUniformLocation(compProg, 'u_fieldFrom'), FIELD_TRANSITION.from);
-      gl.uniform1i(gl.getUniformLocation(compProg, 'u_fieldTo'), FIELD_TRANSITION.to);
-      gl.uniform1f(gl.getUniformLocation(compProg, 'u_fieldMix'), FIELD_TRANSITION.mix);
+      gl.uniform1i(COMP_LOC.u_tex, 0);
+      gl.uniform2f(COMP_LOC.u_res, rtWidth, rtHeight);
+      gl.uniform1f(COMP_LOC.u_colorTime, colorTime);
+      gl.uniform1f(COMP_LOC.u_wireGain, effectiveWire);
+      gl.uniform1f(COMP_LOC.u_baseHueNorm, effectiveHue / 360);
+      gl.uniform1f(COMP_LOC.u_spectrumSpread, STATE.spectrumSpread);
+      gl.uniform1i(COMP_LOC.u_styleFrom, metaFrom.compStyle);
+      gl.uniform1i(COMP_LOC.u_styleTo, metaTo.compStyle);
+      gl.uniform1f(COMP_LOC.u_fieldMix, FIELD_TRANSITION.mix);
+      gl.uniform1f(COMP_LOC.u_quality, quality);
 
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     }

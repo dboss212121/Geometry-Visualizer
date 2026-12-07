@@ -1451,8 +1451,7 @@
     }
 
     function setTargetFolds(nextFolds) {
-      const raw = Math.max(0, Math.min(12, Math.round(nextFolds)));
-      const clamped = raw === 1 ? 0 : raw;
+      const clamped = Math.max(0, Math.min(12, Math.round(nextFolds)));
       STATE.mirrorFolds = clamped;
       MORPH_TARGET.mirrorFolds = clamped;
       if (clamped === FOLD_TRANSITION.to && FOLD_TRANSITION.mix >= 0.999) return;
@@ -1539,7 +1538,7 @@
       }
 
       vec2 applyMirror(vec2 p, float folds) {
-        if (folds < 1.5) return p;
+        if (folds < 0.5) return p;
         float r = length(p);
         float a = atan(p.y, p.x);
         float sector = 6.2831853 / folds;

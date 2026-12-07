@@ -737,7 +737,7 @@
         </div>
       </div>
 
-      <div class="section-label">Visual Themes (24 Pure Shaders)</div>
+      <div class="section-label">Visual Themes (33 Pure Shaders)</div>
       <div class="theme-nav-bar">
         <button class="nav-icon-btn" id="prevThemeBtn" type="button" title="Previous theme (Left Arrow)">&lsaquo;</button>
         <div class="active-theme-meta">
@@ -949,7 +949,16 @@
       19: { decay: 0.78, blurScale: 0.18, threshScale: 0.08, compStyle: 5 }, // Supernova Quasar
       20: { decay: 0.84, blurScale: 0.14, threshScale: 0.08, compStyle: 2 }, // Spirograph Ribbon
       21: { decay: 0.88, blurScale: 0.18, threshScale: 0.08, compStyle: 5 }, // Firefly Swarm
-      22: { decay: 0.82, blurScale: 0.20, threshScale: 0.14, compStyle: 3 }  // Interference Moire
+      22: { decay: 0.82, blurScale: 0.20, threshScale: 0.14, compStyle: 3 }, // Interference Moire
+      23: { decay: 0.84, blurScale: 0.22, threshScale: 0.14, compStyle: 2 }, // Martin: Tunnel Race
+      24: { decay: 0.82, blurScale: 0.28, threshScale: 0.18, compStyle: 1 }, // Martin: Hardcore Mix
+      25: { decay: 0.76, blurScale: 0.14, threshScale: 0.08, compStyle: 5 }, // Martin: Massif Central
+      26: { decay: 0.86, blurScale: 0.18, threshScale: 0.10, compStyle: 4 }, // Martin: Pixies Party
+      27: { decay: 0.84, blurScale: 0.18, threshScale: 0.08, compStyle: 3 }, // Martin: Polar Lights
+      28: { decay: 0.86, blurScale: 0.24, threshScale: 0.14, compStyle: 2 }, // Martin: Purple Pulsator
+      29: { decay: 0.84, blurScale: 0.20, threshScale: 0.12, compStyle: 4 }, // Martin: Pimped Caleidoscope
+      30: { decay: 0.88, blurScale: 0.16, threshScale: 0.08, compStyle: 3 }, // Martin: Sphery Tales
+      31: { decay: 0.86, blurScale: 0.22, threshScale: 0.12, compStyle: 6 }  // Martin: Stratospheric
     };
 
     const THEME_CATEGORIES = [
@@ -1133,6 +1142,67 @@
             preset: { fieldId: 22, mirrorFolds: 0, speed: 0.20, colorSpeed: 0.22, wireGain: 1.4, zoomRate: 1.002, rotRate: 0.0003, baseHue: 215, spectrumSpread: 0.82 }
           }
         ]
+      },
+      {
+        id: 'martin',
+        label: 'Martin',
+        defaultOpen: true,
+        themes: [
+          {
+            key: 'martinTunnelRace',
+            name: 'Tunnel Race',
+            sub: 'Diamond tan-warp & caustic orbs',
+            preset: { fieldId: 23, mirrorFolds: 0, speed: 0.24, colorSpeed: 0.22, wireGain: 1.45, zoomRate: 1.004, rotRate: 0.0006, baseHue: 195, spectrumSpread: 0.82 }
+          },
+          {
+            key: 'martinHardcoreMix',
+            name: 'Hardcore Mix',
+            sub: 'Tan-grid shockwaves & orb collision',
+            preset: { fieldId: 24, mirrorFolds: 0, speed: 0.28, colorSpeed: 0.28, wireGain: 1.75, zoomRate: 1.0045, rotRate: 0.0009, baseHue: 335, spectrumSpread: 0.92 }
+          },
+          {
+            key: 'martinMassifCentral',
+            name: 'Massif Central',
+            sub: 'Fractal mountain ridges & lasers',
+            preset: { fieldId: 25, mirrorFolds: 0, speed: 0.18, colorSpeed: 0.16, wireGain: 1.35, zoomRate: 1.002, rotRate: 0.0, baseHue: 24, spectrumSpread: 0.65 }
+          },
+          {
+            key: 'martinPixiesParty',
+            name: 'Pixies Party',
+            sub: '7-fold rotational fairy trails',
+            preset: { fieldId: 26, mirrorFolds: 0, speed: 0.22, colorSpeed: 0.24, wireGain: 1.5, zoomRate: 1.003, rotRate: 0.0007, baseHue: 290, spectrumSpread: 0.88 }
+          },
+          {
+            key: 'martinPolarLights',
+            name: 'Polar Lights',
+            sub: 'Vertical rays over rippling water',
+            preset: { fieldId: 27, mirrorFolds: 0, speed: 0.16, colorSpeed: 0.18, wireGain: 1.25, zoomRate: 1.001, rotRate: 0.0, baseHue: 155, spectrumSpread: 0.62 }
+          },
+          {
+            key: 'martinPurplePulsator',
+            name: 'Purple Pulsator',
+            sub: 'Tangent shock-rings & horizon beam',
+            preset: { fieldId: 28, mirrorFolds: 0, speed: 0.22, colorSpeed: 0.20, wireGain: 1.55, zoomRate: 1.0035, rotRate: 0.0005, baseHue: 275, spectrumSpread: 0.72 }
+          },
+          {
+            key: 'martinPimpedCaleido',
+            name: 'Pimped Caleidoscope',
+            sub: 'Twin orbs, pulse ring & 3-fold tiles',
+            preset: { fieldId: 29, mirrorFolds: 0, speed: 0.21, colorSpeed: 0.24, wireGain: 1.5, zoomRate: 1.003, rotRate: 0.0006, baseHue: 305, spectrumSpread: 0.90 }
+          },
+          {
+            key: 'martinSpheryTales',
+            name: 'Sphery Tales',
+            sub: 'Mirrored floating orbs & glass tubes',
+            preset: { fieldId: 30, mirrorFolds: 0, speed: 0.14, colorSpeed: 0.15, wireGain: 1.2, zoomRate: 1.0015, rotRate: 0.0002, baseHue: 210, spectrumSpread: 0.75 }
+          },
+          {
+            key: 'martinStratospheric',
+            name: 'Stratospheric',
+            sub: 'Swirl turbulence & jet-stream vortex',
+            preset: { fieldId: 31, mirrorFolds: 0, speed: 0.20, colorSpeed: 0.20, wireGain: 1.45, zoomRate: 1.0025, rotRate: 0.0005, baseHue: 205, spectrumSpread: 0.80 }
+          }
+        ]
       }
     ];
 
@@ -1305,13 +1375,13 @@
         id: 'endlessJourney',
         name: 'Endless Journey',
         tag: 'Auto',
-        desc: 'Smooth evolution across all 24 themes',
+        desc: 'Smooth evolution across all 33 themes',
         accent: 'linear-gradient(90deg, #34d399, #c084fc, #f472b6)',
         config: {
           theme: 'kaleidoMelt', mirrorFolds: 6, speed: 0.20, colorSpeed: 0.20,
           baseHue: 210, spectrumSpread: 0.85, wireGain: 1.3,
           morphEnabled: true, morphRate: 0.14, morphVisuals: true, morphSpeed: true, morphColor: true,
-          cycleCategories: ['fractals', 'geometric', 'kaleido', 'organic', 'cosmic'],
+          cycleCategories: ['fractals', 'geometric', 'kaleido', 'organic', 'cosmic', 'martin'],
           audioAmount: 1.2, audGeoWaves: true, audWarpZoom: true, audWires: true, audColor: true, audMorph: true
         }
       }
@@ -1824,6 +1894,160 @@
                   + sin(length(pa - c3) * 28.0 + t * 2.6);
           float fringe = pow(abs(w) / 3.0, 1.5);
           return clamp(smoothstep(0.28, 0.92, fringe) * 0.78, 0.0, 0.88);
+        } else if (fid == 23) {
+          // Martin - Tunnel Race: diamond tan-warp + glowing cos lattice + 3 Kugel orbs
+          float z = 14.0 * abs(abs(pa.x) - abs(pa.y)) - t * 2.4;
+          vec2 dir = pa / max(length(pa), 0.001);
+          vec2 rs = clamp(tan(z) * dir, vec2(-2.0), vec2(2.0));
+          vec2 u1 = pa - rs * 0.045;
+          vec2 u6 = 0.4 * cos(u1 * 9.0 + vec2(t * 0.7, -t * 0.6));
+          float mus = clamp(0.012 / (length(u6) + 0.018), 0.0, 0.78);
+          float orbs = 0.0;
+          for (int k = 1; k <= 3; k++) {
+            float fk = float(k);
+            vec2 kp = 0.30 * vec2(cos(t * (0.8 + fk * 0.2) + fk * 2.1 + u_seed), sin(t * (0.7 + fk * 0.18) + fk));
+            float dr = length(pa - kp);
+            float rim = clamp(1.0 - dr * 4.5, 0.0, 1.0);
+            float lens = abs(sin(dr * 28.0 - t * 4.0)) * rim;
+            orbs += clamp(0.014 / (dr + 0.02), 0.0, 0.65) + lens * 0.35;
+          }
+          float tunnel = smoothstep(0.84, 0.98, abs(sin(0.55 / max(length(pa), 0.05) + t * 3.0)));
+          return clamp(mus * 0.58 + orbs * 0.48 + tunnel * 0.28, 0.0, 0.92);
+        } else if (fid == 24) {
+          // Martin - Hardcore Mix: tan micro-grid shockwaves + angular Kugel collisions
+          vec2 zz = pa * 14.0 + vec2(t * 0.9, -t * 0.8);
+          vec2 shock = clamp(vec2(tan(zz.x), tan(zz.y)), vec2(-3.0), vec2(3.0)) * 0.025;
+          vec2 u1 = pa - shock;
+          float rr = length(u1);
+          float a = atan(u1.y, u1.x);
+          float kugel = 0.0;
+          for (int k = 1; k <= 3; k++) {
+            float fk = float(k);
+            vec2 kp = 0.26 * vec2(sin(t * (1.1 + fk * 0.25) + fk * 1.9), cos(t * (0.95 + fk * 0.2) + u_seed));
+            float d = length(u1 - kp);
+            kugel += smoothstep(0.18, 0.01, abs(d - 0.11 - 0.04 * sin(t * 4.0 + fk))) * 0.55;
+          }
+          float blast = smoothstep(0.75, 0.98, abs(sin(a * 6.0 + rr * 18.0 - t * 4.2))) * smoothstep(0.06, 0.35, rr);
+          float core = exp(-abs(rr - 0.16) * 28.0) * 0.72;
+          return clamp(kugel * 0.55 + blast * 0.45 + core, 0.0, 0.94);
+        } else if (fid == 25) {
+          // Martin - Massif Central: fractal volcanic mountain terrain + overhead laser blasts
+          float outV = 0.0;
+          if (pa.y < 0.08) {
+            float z = 0.32 / max(0.10 - pa.y, 0.035);
+            vec2 g = vec2(pa.x * z * 1.3, z - t * 2.2);
+            float h = sin(g.x * 1.8 + u_seed) * cos(g.y * 1.4)
+                    + 0.5 * sin(g.x * 4.1 - g.y * 3.3)
+                    + 0.25 * cos(g.x * 8.7 + g.y * 7.2);
+            float ridge = smoothstep(0.55, 0.96, abs(h));
+            float lava = smoothstep(0.12, 0.01, abs(h - 0.18)) * 0.75;
+            float fog = exp(-z * 0.24);
+            outV = (ridge * 0.48 + lava * 0.65) * fog;
+          } else {
+            float a = atan(pa.y - 0.08, pa.x);
+            float lasers = pow(abs(cos(a * 9.0 + t * 1.8 + u_seed)), 14.0);
+            float sweep = 0.5 + 0.5 * sin(length(pa - vec2(0.0, 0.08)) * 20.0 - t * 5.0);
+            outV = lasers * (0.45 + 0.55 * sweep) * 0.78;
+          }
+          float horizon = exp(-abs(pa.y - 0.08) * 42.0) * 0.65;
+          return clamp(outV + horizon, 0.0, 0.92);
+        } else if (fid == 26) {
+          // Martin - Pixies Party: 7-fold rotational symmetry + dancing fairy sparks & filaments
+          float acc = 0.0;
+          for (int k = 0; k < 7; k++) {
+            float ang7 = 6.2831853 * float(k) / 7.0 + t * 0.22;
+            float c7 = cos(ang7), s7 = sin(ang7);
+            vec2 p7 = mat2(c7, -s7, s7, c7) * pa;
+            vec2 pixie = vec2(0.24 + 0.14 * sin(t * 1.3 + u_seed), 0.14 * cos(t * 1.7 + float(k)));
+            float d2 = dot(p7 - pixie, p7 - pixie);
+            float spark = clamp(0.0014 / (d2 + 0.0012), 0.0, 0.78);
+            float ribbon = smoothstep(0.92, 0.99, abs(sin(p7.x * 16.0 + sin(p7.y * 12.0 + t * 2.0))));
+            acc = max(acc, spark * 0.85 + ribbon * 0.34);
+          }
+          return clamp(acc, 0.0, 0.92);
+        } else if (fid == 27) {
+          // Martin - Polar Lights: vertical glowing sky curtains reflected in rippling water plane
+          float horizonY = -0.08;
+          float isWater = step(pa.y, horizonY);
+          vec2 q = pa;
+          if (isWater > 0.5) {
+            float z = 0.30 / max(horizonY - pa.y, 0.025);
+            float ripple = sin(q.x * z * 4.0 + t * 2.4) * cos(z * 3.5 - t * 3.2) * 0.045;
+            q.x += ripple;
+            q.y = horizonY + (horizonY - pa.y) * 1.15;
+          }
+          float rays = 0.0;
+          for (int k = 0; k < 4; k++) {
+            float fk = float(k);
+            float xOff = sin(q.x * (5.0 + fk * 2.5) + t * (0.7 + fk * 0.2) + fk * 1.8 + u_seed);
+            float vBand = pow(0.5 + 0.5 * xOff, 4.0);
+            float vertFade = exp(-abs(q.y - (0.14 + fk * 0.08)) * 3.8);
+            rays += vBand * vertFade * 0.42;
+          }
+          float horizonGlow = exp(-abs(pa.y - horizonY) * 35.0) * 0.45;
+          return clamp(rays * mix(1.0, 0.72, isWater) + horizonGlow, 0.0, 0.92);
+        } else if (fid == 28) {
+          // Martin - Purple Pulsator: tan(z) concentric shock-rings + horizontal beam + dual mirror
+          vec2 pSym = abs(pa);
+          float z = 10.0 * length(pSym) - t * 2.2 + u_seed;
+          vec2 dir = pSym / max(length(pSym), 0.001);
+          vec2 rs = clamp(tan(z) * dir, vec2(-3.0), vec2(3.0));
+          vec2 u6 = pSym + rs * 0.035;
+          float rings = smoothstep(0.75, 0.98, abs(cos(length(u6) * 18.0 - t * 3.0)));
+          float beam = clamp(0.022 / (sqrt(abs(pa.y - 0.08 * sin(t * 1.2))) + 0.032), 0.0, 0.72);
+          float pulseCore = exp(-abs(length(pa) - (0.20 + 0.08 * sin(t * 2.6))) * 22.0) * 0.65;
+          return clamp(rings * 0.48 + beam * 0.55 + pulseCore * 0.55, 0.0, 0.92);
+        } else if (fid == 29) {
+          // Martin - Shader Pimped Caleidoscope: twin orbs + expanding pulse ring + 3-fold fractal tiles
+          float r1 = fract(t * 0.22 + u_seed * 0.1);
+          vec2 orbPos = 0.22 * vec2(sin(t * 1.1 + u_seed), cos(t * 0.85));
+          float twin = clamp(0.014 / (length(pa - orbPos) + 0.02), 0.0, 0.75)
+                     + clamp(0.014 / (length(pa + orbPos) + 0.02), 0.0, 0.75);
+          float ring = clamp(0.012 / (0.018 + 9.0 * pow(length(pa) - r1 * 0.65, 2.0)), 0.0, 0.78);
+          float tileAcc = 0.0;
+          for (int k = 1; k <= 3; k++) {
+            float a3 = float(k) * 1.0471975 + t * 0.25;
+            float c3 = cos(a3), s3 = sin(a3);
+            vec2 u2 = mat2(c3, -s3, s3, c3) * pa;
+            vec2 u3 = abs(fract(u2 * 2.6) - 0.5);
+            float jewel = smoothstep(0.18, 0.02, abs(length(u3) - 0.28));
+            tileAcc = max(tileAcc, jewel);
+          }
+          return clamp((twin * 0.42 + ring * 0.55 + tileAcc * 0.52) * clamp(1.2 - r * 0.5, 0.25, 1.0), 0.0, 0.92);
+        } else if (fid == 30) {
+          // Martin - Sphery Tales: horizontally mirrored floating 3D-shaded spheres + glass tube ripples
+          vec2 pm = vec2(abs(pa.x), pa.y);
+          float rr = max(length(pa), 0.04);
+          float rohr = sin(0.25 / rr * 14.0 + t * 1.8) * cos(atan(pa.y, pa.x) * 6.0 - t * 0.9);
+          float tubes = smoothstep(0.65, 0.96, abs(rohr)) * 0.28;
+          float spheres = 0.0;
+          for (int k = 0; k < 5; k++) {
+            float fk = float(k) + 1.0;
+            vec2 sp = vec2(
+              0.12 + 0.28 * (0.5 + 0.5 * sin(t * (0.35 + fk * 0.08) + fk * 1.9 + u_seed)),
+              0.36 * cos(t * (0.28 + fk * 0.07) + fk * 2.4)
+            );
+            float radS = 0.065 + 0.025 * sin(fk * 2.1 + t * 0.6);
+            float d = length(pm - sp);
+            if (d < radS * 1.45) {
+              float body = smoothstep(radS, radS * 0.15, d);
+              float spec = smoothstep(radS * 0.45, 0.0, length(pm - (sp + vec2(-0.28, 0.28) * radS)));
+              float halo = exp(-abs(d - radS) * 32.0) * 0.55;
+              spheres = max(spheres, body * 0.62 + spec * 0.55 + halo);
+            }
+          }
+          return clamp(spheres + tubes, 0.0, 0.92);
+        } else if (fid == 31) {
+          // Martin - Stratospheric Turbulences: swirl turbulence + glowing jet stream + polar vortex
+          float rr = max(length(pa), 0.04);
+          float a = atan(pa.y, -pa.x);
+          float sw = sin(pa.x * 7.0 + t * 0.9 + u_seed) * cos(pa.y * 7.0 - t * 0.8);
+          float cS = cos(sw * 2.4), sS = sin(sw * 2.4);
+          vec2 tv = mat2(cS, -sS, sS, cS) * pa;
+          float jet = exp(-10.0 * abs(0.18 * sin(tv.y * 4.0 + t * 1.2) - tv.x)) * (1.0 - clamp(pa.y * pa.y * 1.8, 0.0, 0.85));
+          float vortex = smoothstep(0.55, 0.96, abs(sin(0.55 / rr * 8.0 + t * 2.4 + a * 3.0)));
+          float clouds = 0.5 + 0.5 * sin(tv.x * 11.0 + sin(tv.y * 9.0 + t * 1.4) * 2.2);
+          return clamp(jet * 0.72 + vortex * 0.36 + clouds * clouds * 0.26, 0.0, 0.92);
         } else if (fid == 1) {
           vec2 h = vec2(pa.x * 9.0 + sin(pa.y * 7.0 + t) * 1.4, pa.y * 9.0 + cos(pa.x * 7.0 - t) * 1.4);
           float grid = abs(sin(h.x * 3.14159) * cos(h.y * 3.14159));

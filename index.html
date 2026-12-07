@@ -806,8 +806,9 @@
       <div class="section-label">What Audio Changes</div>
       <div class="card-box" style="margin-bottom:6px;">
         <div class="check-row" style="margin-bottom:0;">
-          <label class="check-item"><input type="checkbox" id="audWarpZoom" checked> Warp & Zoom</label>
-          <label class="check-item"><input type="checkbox" id="audWires" checked> Wires & Folds</label>
+          <label class="check-item"><input type="checkbox" id="audGeoWaves" checked> Geometry Speed &amp; Waves</label>
+          <label class="check-item"><input type="checkbox" id="audWarpZoom" checked> Warp &amp; Zoom</label>
+          <label class="check-item"><input type="checkbox" id="audWires" checked> Wires &amp; Folds</label>
           <label class="check-item"><input type="checkbox" id="audColor" checked> Color Undulation</label>
           <label class="check-item"><input type="checkbox" id="audMorph"> Morph Drift</label>
         </div>
@@ -1089,6 +1090,7 @@
       mouseInvertY: true,
       audioMode: 'output',
       audioAmount: 1.0,
+      audGeoWaves: true,
       audWarpZoom: true,
       audWires: true,
       audColor: true,
@@ -1167,6 +1169,8 @@
       uniform float u_folds;
       uniform float u_seed;
       uniform float u_audioEnergy;
+      uniform float u_audioWave;
+      uniform float u_motionScale;
       uniform float u_quality;
       uniform float u_decay;
       uniform float u_blurScale;
@@ -1609,7 +1613,8 @@
         float wCrystal = fieldWeight(7, blend);
         float wReaction = fieldWeight(9, blend);
 
-        float insaneWarp = insaneWeight * sin(rad * 10.0 - u_time * 2.2) * 0.25;
+        float motionClamp = clamp(u_motionScale, 0.0, 1.0);
+        float insaneWarp = insaneWeight * sin(rad * 10.0 - u_time * 2.2) * 0.25 * (motionClamp + u_audioWave * 0.45);
         float ang = u_rot * (0.4 + rad * 1.2) + insaneWarp;
         float cs = cos(ang);
         float sn = sin(ang);
@@ -1620,22 +1625,31 @@
           vec2 d1 = folded - pole;
           vec2 d2 = folded + pole;
           vec2 dipoleFlow = (d1 / max(dot(d1, d1), 0.03) - d2 / max(dot(d2, d2), 0.03));
-          warpedIso += clamp(dipoleFlow * 0.0012, vec2(-0.010), vec2(0.010)) * wMoebius;
+          warpedIso += clamp(dipoleFlow * 0.0012, vec2(-0.010), vec2(0.010)) * wMoebius * motionClamp;
         }
 
         if (wCathedral > 0.001) {
-          warpedIso.y -= 0.0032 * wCathedral;
-          warpedIso.x += sin(folded.y * 12.0 + u_time * 1.8) * 0.0020 * wCathedral;
+          warpedIso.y -= 0.0032 * wCathedral * motionClamp;
+          warpedIso.x += sin(folded.y * 12.0 + u_time * 1.8) * 0.0020 * wCathedral * motionClamp;
         }
 
         if (wCrystal > 0.001) {
           float qAng = floor(atan(folded.y, folded.x) * 4.0) / 4.0;
-          warpedIso += vec2(cos(qAng), sin(qAng)) * 0.0038 * sin(rad * 14.0 + u_time * 1.6) * wCrystal;
+          warpedIso += vec2(cos(qAng), sin(qAng)) * 0.0038 * sin(rad * 14.0 + u_time * 1.6) * wCrystal * motionClamp;
+        }
+
+        if (u_audioWave > 0.001) {
+          float wPhase = rad * 13.0 - u_time * 3.8 + u_seed;
+          float radWave = sin(wPhase) * 0.018 * u_audioWave;
+          float tangWave = cos(wPhase * 0.65 + atan(folded.y, folded.x) * 3.0) * 0.014 * u_audioWave;
+          vec2 radDir = folded / max(length(folded), 0.001);
+          vec2 tangDir = vec2(-radDir.y, radDir.x);
+          warpedIso += (radDir * radWave + tangDir * tangWave);
         }
 
         vec2 uv = clamp((warpedIso + u_pointer * 0.10) / aspectScale + 0.5, vec2(0.001), vec2(0.999));
 
-        float pulse = sin(u_time * 5.0 + u_seed) + u_audioEnergy * 0.8;
+        float pulse = sin(u_time * 5.0 + u_seed) * motionClamp + u_audioEnergy * 0.85 + u_audioWave * 0.65;
         float blur = pulse * rad * u_blurScale;
         vec2 d = (vec2(0.011) / aspectScale) * blur;
 
@@ -1662,7 +1676,7 @@
           }
         }
 
-        if (wReaction > 0.001) {
+        if (wReaction > 0.001 && motionClamp > 0.001) {
           vec2 texel = 1.5 / max(u_res, vec2(1.0));
           vec3 cL = samplePrev(uv - vec2(texel.x, 0.0));
           vec3 cR = samplePrev(uv + vec2(texel.x, 0.0));
@@ -1673,7 +1687,7 @@
           vec3 avg4 = 0.25 * (cL + cR + cD + cU);
           vec3 maxDiff = max(max(abs(ret - cL), abs(ret - cR)), max(abs(ret - cD), abs(ret - cU)));
           vec3 reactRet = clamp(adv + (adv - avg4) * 0.55 + maxDiff * 0.28, 0.0, 2.2);
-          ret = mix(ret, reactRet, wReaction * 0.85);
+          ret = mix(ret, reactRet, wReaction * 0.85 * motionClamp);
         }
 
         float l = lum(ret);
@@ -1689,7 +1703,7 @@
         if (blend > 0.001) {
           pat += evalField(u_fieldTo, folded, rad, u_time) * blend;
         }
-        pat *= (1.0 + u_audioEnergy * 0.45);
+        pat *= (1.0 + u_audioEnergy * 0.45 + u_audioWave * 0.35);
 
         vec3 col = 0.5 + 0.5 * cos(u_time * 1.15 + u_seed + vec3(0.0, 2.094, 4.188) + rad * 3.0);
 
@@ -1878,6 +1892,8 @@
       u_folds: gl.getUniformLocation(warpProg, 'u_folds'),
       u_seed: gl.getUniformLocation(warpProg, 'u_seed'),
       u_audioEnergy: gl.getUniformLocation(warpProg, 'u_audioEnergy'),
+      u_audioWave: gl.getUniformLocation(warpProg, 'u_audioWave'),
+      u_motionScale: gl.getUniformLocation(warpProg, 'u_motionScale'),
       u_quality: gl.getUniformLocation(warpProg, 'u_quality'),
       u_decay: gl.getUniformLocation(warpProg, 'u_decay'),
       u_blurScale: gl.getUniformLocation(warpProg, 'u_blurScale'),
@@ -2064,7 +2080,10 @@
       activeLabel: 'Inactive',
       energy: 0,
       bass: 0,
-      highs: 0
+      mid: 0,
+      highs: 0,
+      beat: 0,
+      avgBass: 0
     };
 
     const LOOPBACK_RE = /stereo mix|what u hear|loopback|blackhole|vb-cable|cable output|monitor of|wave out|system audio|virtual audio|soundflower/i;
@@ -2118,7 +2137,10 @@
       AUDIO.bins = null;
       AUDIO.energy = 0;
       AUDIO.bass = 0;
+      AUDIO.mid = 0;
       AUDIO.highs = 0;
+      AUDIO.beat = 0;
+      AUDIO.avgBass = 0;
       AUDIO.activeLabel = 'Inactive';
       audioStatusEl.textContent = 'Audio: Inactive';
       valAudioLevel.textContent = '0%';
@@ -2355,37 +2377,62 @@
 
     function sampleAudio(dt) {
       if (!AUDIO.analyser || !AUDIO.bins) {
-        AUDIO.energy *= Math.pow(0.05, dt);
-        AUDIO.bass *= Math.pow(0.05, dt);
-        AUDIO.highs *= Math.pow(0.05, dt);
+        const decay = Math.pow(0.05, dt);
+        AUDIO.energy *= decay;
+        AUDIO.bass *= decay;
+        AUDIO.mid *= decay;
+        AUDIO.highs *= decay;
+        AUDIO.beat *= Math.pow(0.01, dt);
+        AUDIO.avgBass *= decay;
         return;
       }
 
       AUDIO.analyser.getByteFrequencyData(AUDIO.bins);
       const len = AUDIO.bins.length;
-      let sumAll = 0;
-      let sumBass = 0;
-      let sumHigh = 0;
-      const bassEnd = Math.max(4, Math.floor(len * 0.2));
-      const highStart = Math.floor(len * 0.55);
+      const bassEnd = Math.min(len, Math.max(6, Math.floor(len * 0.10)));
+      const midEnd = Math.min(len, Math.max(bassEnd + 4, Math.floor(len * 0.36)));
+      const highEnd = Math.min(len, Math.max(midEnd + 4, Math.floor(len * 0.78)));
 
-      for (let i = 0; i < len; i++) {
+      let sumBass = 0;
+      let sumMid = 0;
+      let sumHigh = 0;
+
+      for (let i = 1; i < highEnd; i++) {
         const v = AUDIO.bins[i] / 255;
-        sumAll += v;
         if (i < bassEnd) sumBass += v;
-        if (i >= highStart) sumHigh += v;
+        else if (i < midEnd) sumMid += v;
+        else sumHigh += v;
       }
 
-      const rawE = (sumAll / len) * STATE.audioAmount * 1.8;
-      const rawB = (sumBass / bassEnd) * STATE.audioAmount * 1.8;
-      const rawH = (sumHigh / Math.max(1, len - highStart)) * STATE.audioAmount * 1.8;
+      const bassNorm = sumBass / Math.max(1, bassEnd - 1);
+      const midNorm = sumMid / Math.max(1, midEnd - bassEnd);
+      const highNorm = sumHigh / Math.max(1, highEnd - midEnd);
+      const musicNorm = bassNorm * 0.48 + midNorm * 0.38 + highNorm * 0.14;
 
-      const smooth = Math.min(1, dt * 14);
-      AUDIO.energy += (Math.min(1.5, rawE) - AUDIO.energy) * smooth;
-      AUDIO.bass += (Math.min(1.5, rawB) - AUDIO.bass) * smooth;
-      AUDIO.highs += (Math.min(1.5, rawH) - AUDIO.highs) * smooth;
+      const gain = STATE.audioAmount * 1.95;
+      const rawB = bassNorm * gain;
+      const rawM = midNorm * gain;
+      const rawH = highNorm * gain;
+      const rawE = musicNorm * gain;
 
-      const pct = Math.min(100, Math.round(AUDIO.energy * 75));
+      const attack = Math.min(1, dt * 18);
+      const release = Math.min(1, dt * 9);
+      AUDIO.bass += (Math.min(1.8, rawB) - AUDIO.bass) * (rawB > AUDIO.bass ? attack : release);
+      AUDIO.mid += (Math.min(1.8, rawM) - AUDIO.mid) * (rawM > AUDIO.mid ? attack : release);
+      AUDIO.highs += (Math.min(1.8, rawH) - AUDIO.highs) * (rawH > AUDIO.highs ? attack : release);
+      AUDIO.energy += (Math.min(1.8, rawE) - AUDIO.energy) * (rawE > AUDIO.energy ? attack : release);
+
+      // Rolling bass+mid baseline for snappy beat transient detection
+      const beatDriver = bassNorm * 0.7 + midNorm * 0.3;
+      AUDIO.avgBass += (beatDriver - AUDIO.avgBass) * Math.min(1, dt * 3.2);
+      const onset = Math.max(0, (beatDriver - AUDIO.avgBass * 1.06) * 4.2) * STATE.audioAmount;
+      if (onset > AUDIO.beat) {
+        AUDIO.beat = Math.min(1.8, onset);
+      } else {
+        AUDIO.beat *= Math.pow(0.015, dt);
+      }
+
+      const pct = Math.min(100, Math.round(AUDIO.energy * 72));
       valAudioLevel.textContent = `${pct}%`;
       audioMeter.style.width = `${pct}%`;
     }
@@ -2549,6 +2596,7 @@
     const audioStopBtn = document.getElementById('audioStopBtn');
     const ctrlAudioAmount = document.getElementById('ctrlAudioAmount');
     const valAudioAmount = document.getElementById('valAudioAmount');
+    const audGeoWaves = document.getElementById('audGeoWaves');
     const audWarpZoom = document.getElementById('audWarpZoom');
     const audWires = document.getElementById('audWires');
     const audColor = document.getElementById('audColor');
@@ -2639,6 +2687,7 @@
 
       ctrlAudioAmount.value = STATE.audioAmount;
       valAudioAmount.textContent = `${STATE.audioAmount.toFixed(2)}x`;
+      audGeoWaves.checked = STATE.audGeoWaves;
       audWarpZoom.checked = STATE.audWarpZoom;
       audWires.checked = STATE.audWires;
       audColor.checked = STATE.audColor;
@@ -2818,6 +2867,7 @@
       valAudioAmount.textContent = `${STATE.audioAmount.toFixed(2)}x`;
     });
 
+    audGeoWaves.addEventListener('change', () => { STATE.audGeoWaves = audGeoWaves.checked; });
     audWarpZoom.addEventListener('change', () => { STATE.audWarpZoom = audWarpZoom.checked; });
     audWires.addEventListener('change', () => { STATE.audWires = audWires.checked; });
     audColor.addEventListener('change', () => { STATE.audColor = audColor.checked; });
@@ -3017,12 +3067,16 @@
       sampleAudio(dt);
       stepMorph(dt);
 
-      const warpAudio = STATE.audWarpZoom ? AUDIO.energy : 0;
-      const wireAudio = STATE.audWires ? (AUDIO.bass * 0.6 + AUDIO.highs * 0.7) : 0;
-      const colorAudio = STATE.audColor ? AUDIO.energy : 0;
+      const geoWaveAudio = STATE.audGeoWaves ? (AUDIO.bass * 0.65 + AUDIO.mid * 0.35 + AUDIO.beat * 1.15) : 0;
+      const warpAudio = STATE.audWarpZoom ? (AUDIO.energy * 0.8 + AUDIO.beat * 0.6) : 0;
+      const wireAudio = STATE.audWires ? (AUDIO.bass * 0.65 + AUDIO.highs * 0.85 + AUDIO.beat * 0.5) : 0;
+      const colorAudio = STATE.audColor ? (AUDIO.energy * 0.75 + AUDIO.beat * 0.85) : 0;
 
-      simTime += dt * (STATE.speed + warpAudio * 0.15);
-      colorTime += dt * (STATE.colorSpeed + colorAudio * 0.35);
+      simTime += dt * (STATE.speed + geoWaveAudio * 0.95);
+      colorTime += dt * (STATE.colorSpeed + colorAudio * 0.55);
+
+      const motionScale = Math.min(1.8, (STATE.speed / 0.16) + geoWaveAudio * 1.15 + warpAudio * 0.75);
+      const idleScale = Math.min(1.0, motionScale);
 
       recomputePointerTarget();
       pointer.x += (pointer.tx - pointer.x) * 0.10;
@@ -3045,8 +3099,13 @@
       gl.useProgram(warpProg);
       bindQuad(WARP_LOC.a_pos);
 
-      const zoomMod = STATE.zoomRate + Math.sin(simTime * 0.7) * 0.0012 + (STATE.audWarpZoom ? AUDIO.bass * 0.006 : 0);
-      const rotMod = STATE.rotRate + pointer.x * 0.0025;
+      const zoomMod = 1.0
+        + (STATE.zoomRate - 1.0) * idleScale
+        + Math.sin(simTime * 0.7) * 0.0012 * idleScale
+        + (STATE.audWarpZoom ? (AUDIO.bass * 0.018 + AUDIO.beat * 0.022) : 0);
+      const rotMod = STATE.rotRate * idleScale
+        + pointer.x * 0.0025
+        + (STATE.audGeoWaves ? (AUDIO.beat * 0.004 * Math.sin(simTime * 1.3)) : 0);
 
       gl.activeTexture(gl.TEXTURE0);
       gl.bindTexture(gl.TEXTURE_2D, rtTextures[readIdx]);
@@ -3062,6 +3121,8 @@
       gl.uniform1f(WARP_LOC.u_folds, STATE.mirrorFolds);
       gl.uniform1f(WARP_LOC.u_seed, STATE.seedPhase);
       gl.uniform1f(WARP_LOC.u_audioEnergy, warpAudio);
+      gl.uniform1f(WARP_LOC.u_audioWave, geoWaveAudio);
+      gl.uniform1f(WARP_LOC.u_motionScale, motionScale);
       gl.uniform1f(WARP_LOC.u_quality, quality);
       gl.uniform1f(WARP_LOC.u_decay, curDecay);
       gl.uniform1f(WARP_LOC.u_blurScale, curBlurScale);
@@ -3076,8 +3137,8 @@
       gl.useProgram(compProg);
       bindQuad(COMP_LOC.a_pos);
 
-      const effectiveWire = STATE.wireGain + wireAudio * 0.85;
-      const effectiveHue = (STATE.baseHue + (STATE.audColor ? AUDIO.highs * 35 : 0) + 360) % 360;
+      const effectiveWire = STATE.wireGain + wireAudio * 0.95;
+      const effectiveHue = (STATE.baseHue + (STATE.audColor ? (AUDIO.highs * 38 + AUDIO.beat * 24) : 0) + 360) % 360;
 
       gl.activeTexture(gl.TEXTURE0);
       gl.bindTexture(gl.TEXTURE_2D, rtTextures[readIdx]);

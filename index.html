@@ -728,6 +728,7 @@
         </div>
         <div class="check-row">
           <label class="check-item"><input type="checkbox" id="morphVisuals" checked> Visuals</label>
+          <label class="check-item"><input type="checkbox" id="morphMirrors"> Mirrors</label>
           <label class="check-item"><input type="checkbox" id="morphSpeed"> Speed</label>
           <label class="check-item"><input type="checkbox" id="morphColor" checked> Color</label>
         </div>
@@ -1399,6 +1400,7 @@
       morphEnabled: false,
       morphRate: 0.12,
       morphVisuals: true,
+      morphMirrors: false,
       morphSpeed: false,
       morphColor: true,
       mouseEnabled: true,
@@ -1417,6 +1419,12 @@
     const FIELD_TRANSITION = {
       from: STATE.fieldId,
       to: STATE.fieldId,
+      mix: 1.0
+    };
+
+    const FOLD_TRANSITION = {
+      from: STATE.mirrorFolds,
+      to: STATE.mirrorFolds,
       mix: 1.0
     };
 
@@ -1440,6 +1448,18 @@
       FIELD_TRANSITION.from = currentEffective;
       FIELD_TRANSITION.to = clamped;
       FIELD_TRANSITION.mix = 0.0;
+    }
+
+    function setTargetFolds(nextFolds) {
+      const raw = Math.max(0, Math.min(12, Math.round(nextFolds)));
+      const clamped = raw === 1 ? 0 : raw;
+      STATE.mirrorFolds = clamped;
+      MORPH_TARGET.mirrorFolds = clamped;
+      if (clamped === FOLD_TRANSITION.to && FOLD_TRANSITION.mix >= 0.999) return;
+      const currentEffective = FOLD_TRANSITION.mix >= 0.5 ? FOLD_TRANSITION.to : FOLD_TRANSITION.from;
+      FOLD_TRANSITION.from = currentEffective;
+      FOLD_TRANSITION.to = clamped;
+      FOLD_TRANSITION.mix = 0.0;
     }
 
     function getCyclePoolThemes() {
@@ -1483,7 +1503,9 @@
       uniform int u_fieldFrom;
       uniform int u_fieldTo;
       uniform float u_fieldMix;
-      uniform float u_folds;
+      uniform float u_foldsFrom;
+      uniform float u_foldsTo;
+      uniform float u_foldMix;
       uniform float u_seed;
       uniform float u_audioEnergy;
       uniform float u_audioWave;
@@ -2069,22 +2091,18 @@
         }
       }
 
-      void main() {
-        float blend = smoothstep(0.0, 1.0, clamp(u_fieldMix, 0.0, 1.0));
-        vec2 aspectScale = u_res / max(min(u_res.x, u_res.y), 1.0);
+      float evalBlendedField(vec2 p, float rad, float blend) {
+        float pat = 0.0;
+        if (blend < 0.999) {
+          pat += evalField(u_fieldFrom, p, rad, u_time) * (1.0 - blend);
+        }
+        if (blend > 0.001) {
+          pat += evalField(u_fieldTo, p, rad, u_time) * blend;
+        }
+        return pat;
+      }
 
-        // True isotropic circular coordinate space (fixes mobile portrait & ultrawide stretch)
-        vec2 centered = (v_uv - 0.5) * aspectScale - u_pointer * 0.10;
-        vec2 folded = applyMirror(centered, u_folds);
-        float rad = length(folded) * 1.414;
-
-        float insaneWeight = fieldWeight(4, blend);
-        float wMoebius = fieldWeight(5, blend);
-        float wCathedral = fieldWeight(6, blend);
-        float wCrystal = fieldWeight(7, blend);
-        float wReaction = fieldWeight(9, blend);
-
-        float motionClamp = clamp(u_motionScale, 0.0, 1.0);
+      vec2 computeWarpUv(vec2 folded, float rad, vec2 aspectScale, float motionClamp, float insaneWeight, float wMoebius, float wCathedral, float wCrystal) {
         float insaneWarp = insaneWeight * sin(rad * 10.0 - u_time * 2.2) * 0.25 * (motionClamp + u_audioWave * 0.45);
         float ang = u_rot * (0.4 + rad * 1.2) + insaneWarp;
         float cs = cos(ang);
@@ -2118,7 +2136,29 @@
           warpedIso += (radDir * radWave + tangDir * tangWave);
         }
 
-        vec2 uv = clamp((warpedIso + u_pointer * 0.10) / aspectScale + 0.5, vec2(0.001), vec2(0.999));
+        return clamp((warpedIso + u_pointer * 0.10) / aspectScale + 0.5, vec2(0.001), vec2(0.999));
+      }
+
+      void main() {
+        float blend = smoothstep(0.0, 1.0, clamp(u_fieldMix, 0.0, 1.0));
+        float fmRaw = clamp(u_foldMix, 0.0, 1.0);
+        float foldBlend = fmRaw * fmRaw * fmRaw * (fmRaw * (fmRaw * 6.0 - 15.0) + 10.0);
+        vec2 aspectScale = u_res / max(min(u_res.x, u_res.y), 1.0);
+
+        // True isotropic circular coordinate space (fixes mobile portrait & ultrawide stretch)
+        vec2 centered = (v_uv - 0.5) * aspectScale - u_pointer * 0.10;
+        float rad = length(centered) * 1.414;
+
+        float insaneWeight = fieldWeight(4, blend);
+        float wMoebius = fieldWeight(5, blend);
+        float wCathedral = fieldWeight(6, blend);
+        float wCrystal = fieldWeight(7, blend);
+        float wReaction = fieldWeight(9, blend);
+        float motionClamp = clamp(u_motionScale, 0.0, 1.0);
+
+        bool foldTransitioning = (foldBlend > 0.001 && foldBlend < 0.999 && abs(u_foldsTo - u_foldsFrom) > 0.5);
+        vec2 foldedA = applyMirror(centered, foldBlend >= 0.999 ? u_foldsTo : u_foldsFrom);
+        vec2 uv = computeWarpUv(foldedA, rad, aspectScale, motionClamp, insaneWeight, wMoebius, wCathedral, wCrystal);
 
         float pulse = sin(u_time * 5.0 + u_seed) * motionClamp + u_audioEnergy * 0.85 + u_audioWave * 0.65;
         float blur = pulse * rad * u_blurScale;
@@ -2147,6 +2187,22 @@
           }
         }
 
+        vec2 foldedB = foldedA;
+        if (foldTransitioning) {
+          foldedB = applyMirror(centered, u_foldsTo);
+          vec2 uvB = computeWarpUv(foldedB, rad, aspectScale, motionClamp, insaneWeight, wMoebius, wCathedral, wCrystal);
+          vec3 retB = samplePrev(uvB);
+          if (abs(blur) > 0.002) {
+            retB = 0.25 * (
+              samplePrev(uvB + vec2(-d.x, 0.0)) +
+              samplePrev(uvB + vec2( d.x, 0.0)) +
+              samplePrev(uvB + vec2(0.0, -d.y)) +
+              samplePrev(uvB + vec2(0.0,  d.y))
+            );
+          }
+          ret = mix(ret, retB, foldBlend);
+        }
+
         if (wReaction > 0.001 && motionClamp > 0.001) {
           vec2 texel = 1.5 / max(u_res, vec2(1.0));
           vec3 cL = samplePrev(uv - vec2(texel.x, 0.0));
@@ -2166,13 +2222,10 @@
         float t2 = sin(-u_time * 18.0);
         ret -= -(step(t1, l)) * ret * blur * u_threshScale + (step(t2, l)) * ret * blur * u_threshScale;
 
-        // Only evaluate active field(s) — cuts fragment shader work in half when not morphing
-        float pat = 0.0;
-        if (blend < 0.999) {
-          pat += evalField(u_fieldFrom, folded, rad, u_time) * (1.0 - blend);
-        }
-        if (blend > 0.001) {
-          pat += evalField(u_fieldTo, folded, rad, u_time) * blend;
+        float pat = evalBlendedField(foldedA, rad, blend);
+        if (foldTransitioning) {
+          float patB = evalBlendedField(foldedB, rad, blend);
+          pat = mix(pat, patB, foldBlend);
         }
         pat *= (1.0 + u_audioEnergy * 0.45 + u_audioWave * 0.35);
 
@@ -2360,7 +2413,9 @@
       u_fieldFrom: gl.getUniformLocation(warpProg, 'u_fieldFrom'),
       u_fieldTo: gl.getUniformLocation(warpProg, 'u_fieldTo'),
       u_fieldMix: gl.getUniformLocation(warpProg, 'u_fieldMix'),
-      u_folds: gl.getUniformLocation(warpProg, 'u_folds'),
+      u_foldsFrom: gl.getUniformLocation(warpProg, 'u_foldsFrom'),
+      u_foldsTo: gl.getUniformLocation(warpProg, 'u_foldsTo'),
+      u_foldMix: gl.getUniformLocation(warpProg, 'u_foldMix'),
       u_seed: gl.getUniformLocation(warpProg, 'u_seed'),
       u_audioEnergy: gl.getUniformLocation(warpProg, 'u_audioEnergy'),
       u_audioWave: gl.getUniformLocation(warpProg, 'u_audioWave'),
@@ -3028,6 +3083,7 @@
       });
 
       setTargetField(STATE.fieldId);
+      setTargetFolds(STATE.mirrorFolds);
       syncUI();
     }
 
@@ -3121,6 +3177,7 @@
 
     const morphToggle = document.getElementById('morphToggle');
     const morphVisuals = document.getElementById('morphVisuals');
+    const morphMirrors = document.getElementById('morphMirrors');
     const morphSpeed = document.getElementById('morphSpeed');
     const morphColor = document.getElementById('morphColor');
     const ctrlMorphRate = document.getElementById('ctrlMorphRate');
@@ -3203,6 +3260,7 @@
       morphToggle.textContent = STATE.morphEnabled ? 'ON' : 'OFF';
       morphToggle.classList.toggle('on', STATE.morphEnabled);
       morphVisuals.checked = STATE.morphVisuals;
+      morphMirrors.checked = STATE.morphMirrors;
       morphSpeed.checked = STATE.morphSpeed;
       morphColor.checked = STATE.morphColor;
       ctrlMorphRate.value = STATE.morphRate;
@@ -3258,8 +3316,6 @@
       const nextKey = pool[Math.floor(Math.random() * pool.length)];
       const nextPreset = PRESETS[nextKey] || PRESETS.kaleidoMelt;
 
-      const mirrors = [0, 0, 0, 2, 3, 4, 6, 8, 10, 12];
-      MORPH_TARGET.mirrorFolds = Math.random() < 0.55 ? nextPreset.mirrorFolds : mirrors[Math.floor(Math.random() * mirrors.length)];
       MORPH_TARGET.wireGain = 0.7 + Math.random() * 1.25;
       MORPH_TARGET.zoomRate = 1.001 + Math.random() * 0.0035;
       MORPH_TARGET.rotRate = (Math.random() * 0.0024 - 0.0012) || 0.0005;
@@ -3276,12 +3332,24 @@
         STATE.fieldId = nextPreset.fieldId;
         highlightTheme(nextKey);
       }
+
+      if (STATE.morphMirrors) {
+        const mirrors = [0, 0, 2, 3, 4, 6, 8, 10, 12];
+        const nextFolds = Math.random() < 0.55 ? nextPreset.mirrorFolds : mirrors[Math.floor(Math.random() * mirrors.length)];
+        setTargetFolds(nextFolds);
+      }
     }
 
     function stepMorph(dt) {
       if (FIELD_TRANSITION.mix < 1.0) {
         const fadeSpeed = Math.max(0.22, STATE.morphRate * 1.25);
         FIELD_TRANSITION.mix = Math.min(1.0, FIELD_TRANSITION.mix + dt * fadeSpeed);
+      }
+
+      if (FOLD_TRANSITION.mix < 1.0) {
+        // Silky ~2.2s–4.2s cross-dissolve between integer fold symmetries
+        const foldFadeSpeed = Math.max(0.24, Math.min(0.45, STATE.morphRate * 1.45));
+        FOLD_TRANSITION.mix = Math.min(1.0, FOLD_TRANSITION.mix + dt * foldFadeSpeed);
       }
 
       const audioBoost = STATE.audMorph ? AUDIO.energy * 0.6 : 0;
@@ -3298,7 +3366,6 @@
       const blend = Math.min(1, dt * effectiveRate * 0.65);
 
       if (STATE.morphVisuals) {
-        STATE.mirrorFolds += (MORPH_TARGET.mirrorFolds - STATE.mirrorFolds) * blend;
         STATE.wireGain += (MORPH_TARGET.wireGain - STATE.wireGain) * blend;
         STATE.zoomRate += (MORPH_TARGET.zoomRate - STATE.zoomRate) * blend;
         STATE.rotRate += (MORPH_TARGET.rotRate - STATE.rotRate) * blend;
@@ -3339,6 +3406,11 @@
     morphVisuals.addEventListener('change', (e) => {
       e.stopPropagation();
       STATE.morphVisuals = morphVisuals.checked;
+    });
+
+    morphMirrors.addEventListener('change', (e) => {
+      e.stopPropagation();
+      STATE.morphMirrors = morphMirrors.checked;
     });
 
     morphSpeed.addEventListener('change', (e) => {
@@ -3438,6 +3510,7 @@
       STATE.seedPhase += 1.2;
       MORPH_TARGET.seedPhase = STATE.seedPhase;
       setTargetField(p.fieldId);
+      setTargetFolds(p.mirrorFolds);
       syncUI();
     }
 
@@ -3471,8 +3544,7 @@
     });
 
     ctrlMirror.addEventListener('input', () => {
-      STATE.mirrorFolds = parseInt(ctrlMirror.value, 10);
-      MORPH_TARGET.mirrorFolds = STATE.mirrorFolds;
+      setTargetFolds(parseInt(ctrlMirror.value, 10));
       valMirror.textContent = `${STATE.mirrorFolds}`;
     });
 
@@ -3507,7 +3579,8 @@
       STATE.fieldId = nextPreset.fieldId;
       STATE.activeThemeKey = nextKey;
       STATE.activeScenePreset = '';
-      STATE.mirrorFolds = Math.random() < 0.65 ? nextPreset.mirrorFolds : mirrors[Math.floor(Math.random() * mirrors.length)];
+      const nextFolds = Math.random() < 0.65 ? nextPreset.mirrorFolds : mirrors[Math.floor(Math.random() * mirrors.length)];
+      setTargetFolds(nextFolds);
       STATE.speed = Math.round((0.12 + Math.random() * 0.34) * 100) / 100;
       STATE.colorSpeed = Math.round((0.12 + Math.random() * 0.42) * 100) / 100;
       STATE.wireGain = Math.round((0.7 + Math.random() * 1.2) * 10) / 10;
@@ -3676,7 +3749,9 @@
       gl.uniform1i(WARP_LOC.u_fieldFrom, FIELD_TRANSITION.from);
       gl.uniform1i(WARP_LOC.u_fieldTo, FIELD_TRANSITION.to);
       gl.uniform1f(WARP_LOC.u_fieldMix, FIELD_TRANSITION.mix);
-      gl.uniform1f(WARP_LOC.u_folds, STATE.mirrorFolds);
+      gl.uniform1f(WARP_LOC.u_foldsFrom, FOLD_TRANSITION.from);
+      gl.uniform1f(WARP_LOC.u_foldsTo, FOLD_TRANSITION.to);
+      gl.uniform1f(WARP_LOC.u_foldMix, FOLD_TRANSITION.mix);
       gl.uniform1f(WARP_LOC.u_seed, STATE.seedPhase);
       gl.uniform1f(WARP_LOC.u_audioEnergy, warpAudio);
       gl.uniform1f(WARP_LOC.u_audioWave, geoWaveAudio);

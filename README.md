@@ -22,7 +22,7 @@ Migrated from Google Apps Script to standalone GitHub Pages hosting so browser W
 - **Color Wheel & Spectrum Controls:** Interactive HSV color wheel, spectrum spread (single hue to full rainbow), and color cycle speed (`0–0.60x`).
 - **Geometry & Performance Controls:** Mirror folds (`0–12`), geometry speed (`0–0.50x`), wire & fold gain, and dynamic render scale (`0.25x–0.70x`).
 - **Mouse / Touch Steering:** Enable/disable steering, toggle X/Y axis inversion, and scale impact (`0.1x–10x`). Tap/click the canvas or press a key for a random shift, or use Left/Right arrows to step through themes.
-- **Web Audio Reactivity:** Capture a microphone/virtual audio cable (`getUserMedia`) or browser tab/screen audio (`getDisplayMedia`), pick a specific input device, tune audio impact, and route energy to Warp & Zoom, Wires & Folds, Color Undulation, or Morph Drift.
+- **Web Audio Reactivity (Output & Input Modes):** Switch via radio buttons between **Output (Listening)** (Tab / System Audio via browser picker, direct loopback devices like Stereo Mix / BlackHole / VB-Cable, or local MP3/WAV/M4A file playback) and **Input (Mic / Line)** (any microphone or line-in device). Both modes share identical controls: live audio energy meter, Audio Impact Amount (`0–2.50x`), and routing checkboxes for Warp & Zoom, Wires & Folds, Color Undulation, and Morph Drift.
 
 ## Running Locally
 

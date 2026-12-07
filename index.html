@@ -504,6 +504,67 @@
       margin-bottom: 8px;
     }
 
+    .radio-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 9px;
+    }
+    .radio-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 10px;
+      padding: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .radio-card:hover {
+      background: rgba(168, 85, 247, 0.14);
+      border-color: rgba(192, 132, 252, 0.45);
+    }
+    .radio-card.selected {
+      background: linear-gradient(135deg, rgba(147, 51, 234, 0.38), rgba(6, 182, 212, 0.24));
+      border-color: #e879f9;
+      box-shadow: 0 0 10px rgba(192, 132, 252, 0.22);
+    }
+    .radio-card input[type="radio"] {
+      accent-color: #34d399;
+      margin-top: 2px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .radio-meta {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .radio-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: #f3e8ff;
+      line-height: 1.2;
+    }
+    .radio-sub {
+      font-size: 9.2px;
+      color: #c4b5fd;
+      margin-top: 2px;
+      opacity: 0.9;
+      line-height: 1.2;
+    }
+    .local-audio-player {
+      display: none;
+      width: 100%;
+      height: 30px;
+      margin-bottom: 8px;
+      border-radius: 8px;
+    }
+    .local-audio-player.visible {
+      display: block;
+    }
+
     .meter-wrap {
       height: 6px;
       background: rgba(255, 255, 255, 0.08);
@@ -692,6 +753,24 @@
 
     <!-- TAB 3: AUDIO REACTIVITY -->
     <div class="tab-panel" id="panel-audio">
+      <div class="section-label">Audio Source Mode</div>
+      <div class="radio-group" id="audioModeGroup" role="radiogroup" aria-label="Audio Source Mode">
+        <label class="radio-card selected" id="radioCardOutput">
+          <input type="radio" name="audioSourceMode" id="radioAudioOutput" value="output" checked>
+          <span class="radio-meta">
+            <span class="radio-title">Output (Listening)</span>
+            <span class="radio-sub">Music, tab or system</span>
+          </span>
+        </label>
+        <label class="radio-card" id="radioCardInput">
+          <input type="radio" name="audioSourceMode" id="radioAudioInput" value="input">
+          <span class="radio-meta">
+            <span class="radio-title">Input (Mic / Line)</span>
+            <span class="radio-sub">Microphone or cable</span>
+          </span>
+        </label>
+      </div>
+
       <div class="section-label">Audio Reactivity</div>
       <div class="card-box">
         <div class="row-between">
@@ -699,17 +778,21 @@
           <button class="pill-toggle" id="audioStopBtn" type="button">STOP</button>
         </div>
 
+        <label class="control-label" for="audioDeviceSelect" style="margin-top:2px;">
+          <span id="audioDeviceLabel">Output / Playback Source</span>
+        </label>
+        <select class="ui-select" id="audioDeviceSelect">
+          <option value="display">Tab / System Audio (Browser Picker)</option>
+          <option value="file">Play Local Audio File (MP3 / WAV)</option>
+        </select>
+
         <div class="btn-row">
-          <button class="btn-mini" id="btnMicInput" type="button">Use Input Device</button>
-          <button class="btn-mini" id="btnTabAudio" type="button">Share Tab / Audio</button>
+          <button class="btn-mini" id="btnStartAudio" type="button">Start Output Audio</button>
+          <button class="btn-mini" id="btnRefreshDevices" type="button" style="flex:0 0 auto;padding:7px 10px;" title="Refresh available audio devices">Refresh</button>
         </div>
 
-        <label class="control-label" for="audioInputSelect" style="margin-top:4px;">
-          <span>Specific Input Device</span>
-        </label>
-        <select class="ui-select" id="audioInputSelect">
-          <option value="">Default Input Device</option>
-        </select>
+        <input type="file" id="audioFileInput" accept="audio/*" style="display:none;">
+        <audio id="localAudioEl" class="local-audio-player" controls></audio>
 
         <div class="control-label"><span>Live Audio Energy</span><span id="valAudioLevel">0%</span></div>
         <div class="meter-wrap"><div class="meter-fill" id="audioMeter"></div></div>
@@ -730,8 +813,8 @@
         </div>
       </div>
 
-      <div class="hint">
-        Use <strong>Share Tab / Audio</strong> to capture a playing browser tab, or <strong>Use Input Device</strong> for a mic / virtual audio cable (like VB-Cable or BlackHole).
+      <div class="hint" id="audioHint">
+        <strong>Output (Listening)</strong> reacts to what you're listening to: choose <strong>Tab / System Audio</strong> (check "Share audio" in the browser picker), pick a loopback device (Stereo Mix / BlackHole / VB-Cable), or load a <strong>Local Audio File</strong> (works on mobile too).
       </div>
     </div>
 
@@ -1004,6 +1087,7 @@
       mouseImpact: 1.0,
       mouseInvertX: true,
       mouseInvertY: true,
+      audioMode: 'output',
       audioAmount: 1.0,
       audWarpZoom: true,
       audWires: true,
@@ -1965,7 +2049,7 @@
 
     /**
      * ============================================================================
-     * WEB AUDIO ANALYZER
+     * WEB AUDIO ANALYZER (OUTPUT / LISTENING + INPUT / MIC MODES)
      * ============================================================================
      */
     const AUDIO = {
@@ -1973,21 +2057,62 @@
       analyser: null,
       bins: null,
       stream: null,
+      streamSource: null,
+      mediaElementSource: null,
+      localObjectUrl: null,
+      devices: { inputs: [], outputs: [], loopbacks: [] },
       activeLabel: 'Inactive',
       energy: 0,
       bass: 0,
       highs: 0
     };
 
+    const LOOPBACK_RE = /stereo mix|what u hear|loopback|blackhole|vb-cable|cable output|monitor of|wave out|system audio|virtual audio|soundflower/i;
+
     const audioStatusEl = document.getElementById('audioStatus');
-    const audioInputSelect = document.getElementById('audioInputSelect');
+    const audioDeviceLabel = document.getElementById('audioDeviceLabel');
+    const audioDeviceSelect = document.getElementById('audioDeviceSelect');
+    const btnStartAudio = document.getElementById('btnStartAudio');
+    const btnRefreshDevices = document.getElementById('btnRefreshDevices');
+    const audioFileInput = document.getElementById('audioFileInput');
+    const localAudioEl = document.getElementById('localAudioEl');
+    const audioHint = document.getElementById('audioHint');
+    const radioAudioOutput = document.getElementById('radioAudioOutput');
+    const radioAudioInput = document.getElementById('radioAudioInput');
+    const radioCardOutput = document.getElementById('radioCardOutput');
+    const radioCardInput = document.getElementById('radioCardInput');
     const valAudioLevel = document.getElementById('valAudioLevel');
     const audioMeter = document.getElementById('audioMeter');
+
+    function ensureAudioContext() {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) {
+        audioStatusEl.textContent = 'Audio: AudioContext unsupported';
+        return null;
+      }
+      if (!AUDIO.ctx) AUDIO.ctx = new AudioCtx();
+      if (AUDIO.ctx.state === 'suspended') AUDIO.ctx.resume();
+      return AUDIO.ctx;
+    }
 
     function stopAudioStream() {
       if (AUDIO.stream) {
         AUDIO.stream.getTracks().forEach((t) => t.stop());
         AUDIO.stream = null;
+      }
+      if (AUDIO.streamSource) {
+        try { AUDIO.streamSource.disconnect(); } catch (_) {}
+        AUDIO.streamSource = null;
+      }
+      if (!localAudioEl.paused) {
+        localAudioEl.pause();
+      }
+      localAudioEl.classList.remove('visible');
+      if (AUDIO.localObjectUrl) {
+        URL.revokeObjectURL(AUDIO.localObjectUrl);
+        AUDIO.localObjectUrl = null;
+        localAudioEl.removeAttribute('src');
+        localAudioEl.load();
       }
       AUDIO.analyser = null;
       AUDIO.bins = null;
@@ -2000,47 +2125,99 @@
       audioMeter.style.width = '0%';
     }
 
-    async function refreshAudioInputs() {
-      if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
+    function populateAudioDeviceSelect() {
+      const prevVal = audioDeviceSelect.value;
+      audioDeviceSelect.innerHTML = '';
+
+      if (STATE.audioMode === 'output') {
+        audioDeviceLabel.textContent = 'Output / Playback Source';
+        btnStartAudio.textContent = 'Start Output Audio';
+        audioHint.innerHTML = '<strong>Output (Listening)</strong> reacts to what you\'re listening to: choose <strong>Tab / System Audio</strong> (enable "Share audio" in the browser picker), pick a loopback device (Stereo Mix / BlackHole / VB-Cable), or load a <strong>Local Audio File</strong> (works on mobile too).';
+
+        const tabOpt = document.createElement('option');
+        tabOpt.value = 'display';
+        tabOpt.textContent = 'Tab / System Audio (Browser Picker)';
+        audioDeviceSelect.appendChild(tabOpt);
+
+        AUDIO.devices.loopbacks.forEach((dev, idx) => {
+          const opt = document.createElement('option');
+          opt.value = `loopback:${dev.deviceId}`;
+          opt.textContent = `${dev.label || `Loopback Output ${idx + 1}`} (Direct Loopback)`;
+          audioDeviceSelect.appendChild(opt);
+        });
+
+        AUDIO.devices.outputs.forEach((dev, idx) => {
+          if (!dev.label) return;
+          const opt = document.createElement('option');
+          opt.value = `output:${dev.deviceId}`;
+          opt.textContent = `${dev.label} (System Audio)`;
+          audioDeviceSelect.appendChild(opt);
+        });
+
+        const fileOpt = document.createElement('option');
+        fileOpt.value = 'file';
+        fileOpt.textContent = 'Play Local Audio File (MP3 / WAV / M4A)';
+        audioDeviceSelect.appendChild(fileOpt);
+      } else {
+        audioDeviceLabel.textContent = 'Specific Input Device';
+        btnStartAudio.textContent = 'Start Input Audio';
+        audioHint.innerHTML = '<strong>Input (Mic / Line)</strong> reacts to a microphone, USB interface, or virtual cable input. All impact and reactivity options work identically for both Output and Input modes.';
+
+        const defOpt = document.createElement('option');
+        defOpt.value = 'input:';
+        defOpt.textContent = 'Default Input Device';
+        audioDeviceSelect.appendChild(defOpt);
+
+        AUDIO.devices.inputs.forEach((inp, idx) => {
+          const opt = document.createElement('option');
+          opt.value = `input:${inp.deviceId}`;
+          opt.textContent = inp.label || `Audio Input ${idx + 1}`;
+          audioDeviceSelect.appendChild(opt);
+        });
+      }
+
+      if (prevVal && Array.from(audioDeviceSelect.options).some((o) => o.value === prevVal)) {
+        audioDeviceSelect.value = prevVal;
+      }
+    }
+
+    async function refreshAudioDevices() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) {
+        populateAudioDeviceSelect();
+        return;
+      }
       try {
         const devices = await navigator.mediaDevices.enumerateDevices();
-        const inputs = devices.filter((d) => d.kind === 'audioinput');
-        const prevVal = audioInputSelect.value;
-        audioInputSelect.innerHTML = '<option value="">Default Input Device</option>';
-        inputs.forEach((inp, idx) => {
-          const opt = document.createElement('option');
-          opt.value = inp.deviceId;
-          opt.textContent = inp.label || `Audio Input ${idx + 1}`;
-          audioInputSelect.appendChild(opt);
-        });
-        if (prevVal) audioInputSelect.value = prevVal;
+        AUDIO.devices.inputs = devices.filter((d) => d.kind === 'audioinput');
+        AUDIO.devices.outputs = devices.filter((d) => d.kind === 'audiooutput');
+        AUDIO.devices.loopbacks = AUDIO.devices.inputs.filter((d) => LOOPBACK_RE.test(d.label || ''));
       } catch (_) {}
+      populateAudioDeviceSelect();
     }
 
     function attachStreamToAnalyser(stream, label) {
       stopAudioStream();
-      const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      if (!AudioCtx) {
-        audioStatusEl.textContent = 'Audio: AudioContext unsupported';
+      const ctx = ensureAudioContext();
+      if (!ctx) {
+        stream.getTracks().forEach((t) => t.stop());
         return;
       }
-      if (!AUDIO.ctx) AUDIO.ctx = new AudioCtx();
-      if (AUDIO.ctx.state === 'suspended') AUDIO.ctx.resume();
 
       const audioTracks = stream.getAudioTracks();
       if (!audioTracks.length) {
         stream.getTracks().forEach((t) => t.stop());
-        audioStatusEl.textContent = 'Audio: No audio track in stream';
+        audioStatusEl.textContent = 'Audio: No audio track shared (check "Share audio")';
         return;
       }
 
-      const source = AUDIO.ctx.createMediaStreamSource(stream);
-      const analyser = AUDIO.ctx.createAnalyser();
+      const source = ctx.createMediaStreamSource(stream);
+      const analyser = ctx.createAnalyser();
       analyser.fftSize = 256;
       analyser.smoothingTimeConstant = 0.78;
       source.connect(analyser);
 
       AUDIO.stream = stream;
+      AUDIO.streamSource = source;
       AUDIO.analyser = analyser;
       AUDIO.bins = new Uint8Array(analyser.frequencyBinCount);
       AUDIO.activeLabel = label;
@@ -2051,19 +2228,24 @@
       });
     }
 
-    async function startInputDevice() {
+    async function startInputDevice(explicitDeviceId = null) {
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
         audioStatusEl.textContent = 'Audio: getUserMedia unavailable';
         return;
       }
       try {
-        const deviceId = audioInputSelect.value;
-        const constraints = {
-          audio: deviceId ? { deviceId: { exact: deviceId } } : true,
-          video: false
+        const rawVal = explicitDeviceId !== null ? explicitDeviceId : audioDeviceSelect.value.replace(/^input:/, '');
+        const audioConstraint = {
+          echoCancellation: false,
+          noiseSuppression: false,
+          autoGainControl: false
         };
-        const stream = await navigator.mediaDevices.getUserMedia(constraints);
-        await refreshAudioInputs();
+        if (rawVal) audioConstraint.deviceId = { exact: rawVal };
+        const stream = await navigator.mediaDevices.getUserMedia({
+          audio: audioConstraint,
+          video: false
+        });
+        await refreshAudioDevices();
         const trackLabel = stream.getAudioTracks()[0]?.label || 'Input Device';
         attachStreamToAnalyser(stream, trackLabel);
       } catch (err) {
@@ -2072,21 +2254,103 @@
       }
     }
 
-    async function startTabOrScreenAudio() {
+    async function startTabOrScreenAudio(labelOverride = 'Tab / System Audio') {
       if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
-        audioStatusEl.textContent = 'Audio: getDisplayMedia unavailable';
+        audioStatusEl.textContent = 'Audio: System capture unsupported here — pick Local Audio File or Input mode';
         return;
       }
       try {
-        const stream = await navigator.mediaDevices.getDisplayMedia({
-          video: true,
-          audio: true
-        });
-        attachStreamToAnalyser(stream, 'Tab / Screen Audio');
+        let stream;
+        try {
+          stream = await navigator.mediaDevices.getDisplayMedia({
+            video: true,
+            audio: {
+              echoCancellation: false,
+              noiseSuppression: false,
+              autoGainControl: false,
+              suppressLocalAudioPlayback: false
+            },
+            systemAudio: 'include'
+          });
+        } catch (optErr) {
+          if (optErr && optErr.name === 'TypeError') {
+            stream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true });
+          } else {
+            throw optErr;
+          }
+        }
+        attachStreamToAnalyser(stream, labelOverride);
       } catch (err) {
         const code = err && err.name ? err.name : 'Error';
         audioStatusEl.textContent = `Audio: Blocked (${code})`;
       }
+    }
+
+    function startLocalAudioFile(file) {
+      if (!file) return;
+      stopAudioStream();
+      const ctx = ensureAudioContext();
+      if (!ctx) return;
+
+      const objUrl = URL.createObjectURL(file);
+      AUDIO.localObjectUrl = objUrl;
+      localAudioEl.src = objUrl;
+      localAudioEl.classList.add('visible');
+
+      if (!AUDIO.mediaElementSource) {
+        AUDIO.mediaElementSource = ctx.createMediaElementSource(localAudioEl);
+      }
+      const analyser = ctx.createAnalyser();
+      analyser.fftSize = 256;
+      analyser.smoothingTimeConstant = 0.78;
+      try { AUDIO.mediaElementSource.disconnect(); } catch (_) {}
+      AUDIO.mediaElementSource.connect(analyser);
+      analyser.connect(ctx.destination);
+
+      AUDIO.analyser = analyser;
+      AUDIO.bins = new Uint8Array(analyser.frequencyBinCount);
+      AUDIO.activeLabel = file.name;
+      audioStatusEl.textContent = `Audio: ${file.name}`;
+      localAudioEl.play().catch(() => {});
+    }
+
+    async function startSelectedAudio() {
+      const val = audioDeviceSelect.value;
+      if (STATE.audioMode === 'input') {
+        await startInputDevice(val.replace(/^input:/, ''));
+        return;
+      }
+      if (val === 'file') {
+        audioFileInput.value = '';
+        audioFileInput.click();
+        return;
+      }
+      if (val.startsWith('loopback:')) {
+        await startInputDevice(val.slice('loopback:'.length));
+        return;
+      }
+      if (val.startsWith('output:')) {
+        const outId = val.slice('output:'.length);
+        const outDev = AUDIO.devices.outputs.find((d) => d.deviceId === outId);
+        // If a matching loopback/monitor input shares the same device group, tap it directly
+        const matchingLoopback = outDev && AUDIO.devices.loopbacks.find((lb) => lb.groupId && lb.groupId === outDev.groupId);
+        if (matchingLoopback) {
+          await startInputDevice(matchingLoopback.deviceId);
+          return;
+        }
+        await startTabOrScreenAudio(outDev && outDev.label ? `${outDev.label} (System)` : 'Tab / System Audio');
+        return;
+      }
+      await startTabOrScreenAudio('Tab / System Audio');
+    }
+
+    function setAudioMode(mode) {
+      const next = mode === 'input' ? 'input' : 'output';
+      if (STATE.audioMode === next) return;
+      stopAudioStream();
+      STATE.audioMode = next;
+      populateAudioDeviceSelect();
+      syncUI();
     }
 
     function sampleAudio(dt) {
@@ -2126,7 +2390,10 @@
       audioMeter.style.width = `${pct}%`;
     }
 
-    refreshAudioInputs();
+    if (navigator.mediaDevices && navigator.mediaDevices.addEventListener) {
+      navigator.mediaDevices.addEventListener('devicechange', refreshAudioDevices);
+    }
+    refreshAudioDevices();
 
     /**
      * ============================================================================
@@ -2279,8 +2546,6 @@
     const ctrlMouseImpact = document.getElementById('ctrlMouseImpact');
     const valMouseImpact = document.getElementById('valMouseImpact');
 
-    const btnMicInput = document.getElementById('btnMicInput');
-    const btnTabAudio = document.getElementById('btnTabAudio');
     const audioStopBtn = document.getElementById('audioStopBtn');
     const ctrlAudioAmount = document.getElementById('ctrlAudioAmount');
     const valAudioAmount = document.getElementById('valAudioAmount');
@@ -2365,6 +2630,12 @@
       mouseInvertYToggle.classList.toggle('on', STATE.mouseInvertY);
       ctrlMouseImpact.value = STATE.mouseImpact;
       valMouseImpact.textContent = `${STATE.mouseImpact.toFixed(1)}x`;
+
+      const isOutputMode = STATE.audioMode === 'output';
+      radioAudioOutput.checked = isOutputMode;
+      radioAudioInput.checked = !isOutputMode;
+      radioCardOutput.classList.toggle('selected', isOutputMode);
+      radioCardInput.classList.toggle('selected', !isOutputMode);
 
       ctrlAudioAmount.value = STATE.audioAmount;
       valAudioAmount.textContent = `${STATE.audioAmount.toFixed(2)}x`;
@@ -2511,14 +2782,30 @@
       valMouseImpact.textContent = `${STATE.mouseImpact.toFixed(1)}x`;
     });
 
-    btnMicInput.addEventListener('click', (e) => {
+    radioAudioOutput.addEventListener('change', (e) => {
       e.stopPropagation();
-      startInputDevice();
+      if (radioAudioOutput.checked) setAudioMode('output');
     });
 
-    btnTabAudio.addEventListener('click', (e) => {
+    radioAudioInput.addEventListener('change', (e) => {
       e.stopPropagation();
-      startTabOrScreenAudio();
+      if (radioAudioInput.checked) setAudioMode('input');
+    });
+
+    btnStartAudio.addEventListener('click', (e) => {
+      e.stopPropagation();
+      startSelectedAudio();
+    });
+
+    btnRefreshDevices.addEventListener('click', (e) => {
+      e.stopPropagation();
+      refreshAudioDevices();
+    });
+
+    audioFileInput.addEventListener('change', (e) => {
+      e.stopPropagation();
+      const file = audioFileInput.files && audioFileInput.files[0];
+      if (file) startLocalAudioFile(file);
     });
 
     audioStopBtn.addEventListener('click', (e) => {

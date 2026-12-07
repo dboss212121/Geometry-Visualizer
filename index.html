@@ -3,7 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>MilkDrop Shader Engine</title>
+  <meta name="application-name" content="Geometry Visualizer">
+  <meta property="og:title" content="Geometry Visualizer">
+  <title>Geometry Visualizer</title>
   <style>
     * {
       margin: 0;
@@ -114,8 +116,8 @@
 
     .tab-bar {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
       margin-bottom: 10px;
       background: rgba(255, 255, 255, 0.03);
       padding: 4px;
@@ -126,9 +128,9 @@
       background: transparent;
       border: none;
       border-radius: 7px;
-      padding: 7px 8px;
+      padding: 7px 4px;
       color: #c4b5fd;
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 700;
       cursor: pointer;
       transition: all 0.14s ease;
@@ -143,6 +145,77 @@
     }
     .tab-panel.active {
       display: block;
+    }
+
+    .preset-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+      margin-bottom: 10px;
+    }
+    .preset-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      border-radius: 11px;
+      padding: 9px 9px 8px;
+      color: #f3e8ff;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      overflow: hidden;
+    }
+    .preset-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: var(--preset-accent, linear-gradient(90deg, #a855f7, #06b6d4));
+      opacity: 0.85;
+    }
+    .preset-card:hover {
+      background: rgba(168, 85, 247, 0.18);
+      border-color: rgba(192, 132, 252, 0.5);
+      transform: translateY(-1px);
+    }
+    .preset-card.active {
+      background: linear-gradient(135deg, rgba(147, 51, 234, 0.46), rgba(6, 182, 212, 0.28));
+      border-color: #e879f9;
+      box-shadow: 0 0 14px rgba(192, 132, 252, 0.28);
+    }
+    .preset-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+    .preset-name {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #ffffff;
+      line-height: 1.2;
+    }
+    .preset-tag {
+      font-size: 8.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #e9d5ff;
+      background: rgba(255, 255, 255, 0.1);
+      padding: 2px 5px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+    .preset-desc {
+      font-size: 9.4px;
+      color: #c4b5fd;
+      line-height: 1.28;
+      opacity: 0.92;
     }
 
     .section-label {
@@ -630,13 +703,23 @@
     </div>
 
     <div class="tab-bar" role="tablist">
-      <button class="tab-btn active" data-tab="visuals" type="button">Visuals</button>
+      <button class="tab-btn active" data-tab="presets" type="button">Presets</button>
+      <button class="tab-btn" data-tab="visuals" type="button">Visuals</button>
       <button class="tab-btn" data-tab="controls" type="button">Controls</button>
       <button class="tab-btn" data-tab="audio" type="button">Audio</button>
     </div>
 
+    <!-- TAB 0: CURATED PRESETS -->
+    <div class="tab-panel active" id="panel-presets">
+      <div class="section-label">One-Click Scene Presets</div>
+      <div class="preset-grid" id="scenePresetGrid"></div>
+      <div class="hint" style="margin-top:2px;">
+        Each preset configures theme, colors, mirror symmetry, speed, morphing &amp; audio reactivity in one click. Fine-tune anything in the <strong>Visuals</strong> or <strong>Audio</strong> tabs.
+      </div>
+    </div>
+
     <!-- TAB 1: VISUALS -->
-    <div class="tab-panel active" id="panel-visuals">
+    <div class="tab-panel" id="panel-visuals">
       <div class="section-label">Morph / Evolve Mode</div>
       <div class="card-box">
         <div class="row-between">
@@ -827,7 +910,7 @@
   <script>
     /**
      * ============================================================================
-     * MILKDROP SHADER ENGINE + 24 COLLAPSIBLE THEMES, MOBILE OPT & WEB AUDIO
+     * GEOMETRY VISUALIZER ENGINE + PRESETS, 24 THEMES, MOBILE OPT & WEB AUDIO
      * ============================================================================
      */
     const IS_MOBILE_DEVICE =
@@ -840,7 +923,7 @@
      * - decay: feedback persistence (0.55..0.96)
      * - blurScale: radial feedback blur strength
      * - threshScale: luminance pulse threshold gain
-     * - compStyle: 0=Classic MD3, 1=Insane Wire, 2=Crisp Dark Lattice, 3=Vault Caustics,
+     * - compStyle: 0=Classic Glow, 1=Insane Wire, 2=Crisp Dark Lattice, 3=Vault Caustics,
      *              4=Jewel Facets, 5=Deep Space Stars, 6=Liquid Metallic Specular
      */
     const FIELD_META = {
@@ -954,7 +1037,7 @@
           {
             key: 'kaleidoMelt',
             name: 'Kaleido Melt',
-            sub: 'Mirror fold + MD3 wires',
+            sub: 'Mirror fold + neon wires',
             preset: { fieldId: 0, mirrorFolds: 6, speed: 0.20, colorSpeed: 0.20, wireGain: 1.2, zoomRate: 1.003, rotRate: 0.0006, baseHue: 210, spectrumSpread: 0.85 }
           },
           {
@@ -971,7 +1054,7 @@
           },
           {
             key: 'rawSwirl',
-            name: 'Pure MD3 Swirl',
+            name: 'Pure Liquid Swirl',
             sub: 'No mirror, raw feedback',
             preset: { fieldId: 0, mirrorFolds: 0, speed: 0.22, colorSpeed: 0.22, wireGain: 1.3, zoomRate: 1.003, rotRate: 0.0012, baseHue: 320, spectrumSpread: 0.70 }
           },
@@ -1071,11 +1154,175 @@
       });
     });
 
+    const SCENE_PRESETS = [
+      {
+        id: 'chillGalaxy',
+        name: 'Chill Galaxy',
+        tag: 'Chill',
+        desc: 'Slow quasar & cosmic nebula drift',
+        accent: 'linear-gradient(90deg, #4f46e5, #06b6d4)',
+        config: {
+          theme: 'supernovaQuasar', mirrorFolds: 0, speed: 0.08, colorSpeed: 0.08,
+          baseHue: 235, spectrumSpread: 0.42, wireGain: 1.0,
+          morphEnabled: true, morphRate: 0.06, morphVisuals: true, morphSpeed: false, morphColor: true,
+          cycleCategories: ['cosmic'],
+          audioAmount: 0.95, audGeoWaves: true, audWarpZoom: false, audWires: true, audColor: true, audMorph: false
+        }
+      },
+      {
+        id: 'hyperFlower',
+        name: 'Hyper Flower',
+        tag: 'Vibrant',
+        desc: '10-fold neon bloom & rainbow petals',
+        accent: 'linear-gradient(90deg, #ec4899, #f59e0b)',
+        config: {
+          theme: 'spirographRibbon', mirrorFolds: 10, speed: 0.34, colorSpeed: 0.40,
+          baseHue: 315, spectrumSpread: 0.96, wireGain: 1.8,
+          morphEnabled: false, morphRate: 0.12,
+          audioAmount: 1.4, audGeoWaves: true, audWarpZoom: true, audWires: true, audColor: true, audMorph: false
+        }
+      },
+      {
+        id: 'rollingWaves',
+        name: 'Rolling Waves',
+        tag: 'Flow',
+        desc: 'Synthwave ridges & smooth audio swells',
+        accent: 'linear-gradient(90deg, #0ea5e9, #a855f7)',
+        config: {
+          theme: 'neonDunes', mirrorFolds: 0, speed: 0.14, colorSpeed: 0.12,
+          baseHue: 195, spectrumSpread: 0.55, wireGain: 1.15,
+          morphEnabled: false, morphRate: 0.10,
+          audioAmount: 1.35, audGeoWaves: true, audWarpZoom: true, audWires: false, audColor: true, audMorph: false
+        }
+      },
+      {
+        id: 'pureBeatPulse',
+        name: 'Pure Beat Pulse',
+        tag: 'Music',
+        desc: 'Still in silence — moves purely to beats',
+        accent: 'linear-gradient(90deg, #10b981, #a855f7)',
+        config: {
+          theme: 'ringMandala', mirrorFolds: 6, speed: 0.0, colorSpeed: 0.0,
+          baseHue: 280, spectrumSpread: 0.85, wireGain: 1.45,
+          morphEnabled: false, morphRate: 0.12,
+          audioAmount: 1.65, audGeoWaves: true, audWarpZoom: true, audWires: true, audColor: true, audMorph: true
+        }
+      },
+      {
+        id: 'neonWarpDrive',
+        name: 'Neon Warp Drive',
+        tag: 'Fast',
+        desc: 'High-speed 3D tunnel flythrough',
+        accent: 'linear-gradient(90deg, #06b6d4, #e879f9)',
+        config: {
+          theme: 'hyperTunnel', mirrorFolds: 0, speed: 0.36, colorSpeed: 0.30,
+          baseHue: 190, spectrumSpread: 0.78, wireGain: 1.6,
+          morphEnabled: false, morphRate: 0.12,
+          audioAmount: 1.45, audGeoWaves: true, audWarpZoom: true, audWires: true, audColor: true, audMorph: false
+        }
+      },
+      {
+        id: 'northernDreams',
+        name: 'Northern Dreams',
+        tag: 'Ambient',
+        desc: 'Emerald aurora curtains & starfield',
+        accent: 'linear-gradient(90deg, #34d399, #818cf8)',
+        config: {
+          theme: 'auroraCurtains', mirrorFolds: 0, speed: 0.09, colorSpeed: 0.10,
+          baseHue: 145, spectrumSpread: 0.45, wireGain: 0.9,
+          morphEnabled: false, morphRate: 0.08,
+          audioAmount: 0.85, audGeoWaves: true, audWarpZoom: false, audWires: false, audColor: true, audMorph: false
+        }
+      },
+      {
+        id: 'crystalPrism',
+        name: 'Crystal Prism',
+        tag: 'Jewel',
+        desc: '8-fold faceted shards & bokeh glints',
+        accent: 'linear-gradient(90deg, #2dd4bf, #f472b6)',
+        config: {
+          theme: 'crystalPalace', mirrorFolds: 8, speed: 0.18, colorSpeed: 0.24,
+          baseHue: 175, spectrumSpread: 0.82, wireGain: 1.65,
+          morphEnabled: false, morphRate: 0.12,
+          audioAmount: 1.2, audGeoWaves: true, audWarpZoom: true, audWires: true, audColor: true, audMorph: false
+        }
+      },
+      {
+        id: 'cyberRave',
+        name: 'Cyber Rave',
+        tag: 'Intense',
+        desc: 'Forked plasma arcs & rapid strobe morph',
+        accent: 'linear-gradient(90deg, #f43f5e, #8b5cf6)',
+        config: {
+          theme: 'acidLightning', mirrorFolds: 4, speed: 0.40, colorSpeed: 0.48,
+          baseHue: 260, spectrumSpread: 1.0, wireGain: 1.95,
+          morphEnabled: true, morphRate: 0.26, morphVisuals: true, morphSpeed: false, morphColor: true,
+          cycleCategories: ['fractals', 'organic'],
+          audioAmount: 1.7, audGeoWaves: true, audWarpZoom: true, audWires: true, audColor: true, audMorph: true
+        }
+      },
+      {
+        id: 'liquidCoral',
+        name: 'Liquid Coral',
+        tag: 'Organic',
+        desc: 'Living Turing maze with warm sunset sheen',
+        accent: 'linear-gradient(90deg, #fb923c, #ec4899)',
+        config: {
+          theme: 'reactionMaze', mirrorFolds: 0, speed: 0.20, colorSpeed: 0.16,
+          baseHue: 18, spectrumSpread: 0.58, wireGain: 1.5,
+          morphEnabled: false, morphRate: 0.10,
+          audioAmount: 1.15, audGeoWaves: true, audWarpZoom: true, audWires: true, audColor: true, audMorph: false
+        }
+      },
+      {
+        id: 'fractalOdyssey',
+        name: 'Fractal Odyssey',
+        tag: '3D',
+        desc: 'Infinite 3D Mandelbox & Julia morphs',
+        accent: 'linear-gradient(90deg, #f59e0b, #6366f1)',
+        config: {
+          theme: 'mandelbox3d', mirrorFolds: 0, speed: 0.15, colorSpeed: 0.14,
+          baseHue: 32, spectrumSpread: 0.65, wireGain: 1.35,
+          morphEnabled: true, morphRate: 0.10, morphVisuals: true, morphSpeed: false, morphColor: true,
+          cycleCategories: ['fractals'],
+          audioAmount: 1.1, audGeoWaves: true, audWarpZoom: true, audWires: true, audColor: true, audMorph: false
+        }
+      },
+      {
+        id: 'gothicVault',
+        name: 'Gothic Vault',
+        tag: 'Deep',
+        desc: 'Cathedral stone arches & cobalt caustics',
+        accent: 'linear-gradient(90deg, #3b82f6, #a855f7)',
+        config: {
+          theme: 'laserCathedral', mirrorFolds: 0, speed: 0.13, colorSpeed: 0.12,
+          baseHue: 220, spectrumSpread: 0.48, wireGain: 1.4,
+          morphEnabled: false, morphRate: 0.10,
+          audioAmount: 1.1, audGeoWaves: true, audWarpZoom: true, audWires: true, audColor: true, audMorph: false
+        }
+      },
+      {
+        id: 'endlessJourney',
+        name: 'Endless Journey',
+        tag: 'Auto',
+        desc: 'Smooth evolution across all 24 themes',
+        accent: 'linear-gradient(90deg, #34d399, #c084fc, #f472b6)',
+        config: {
+          theme: 'kaleidoMelt', mirrorFolds: 6, speed: 0.20, colorSpeed: 0.20,
+          baseHue: 210, spectrumSpread: 0.85, wireGain: 1.3,
+          morphEnabled: true, morphRate: 0.14, morphVisuals: true, morphSpeed: true, morphColor: true,
+          cycleCategories: ['fractals', 'geometric', 'kaleido', 'organic', 'cosmic'],
+          audioAmount: 1.2, audGeoWaves: true, audWarpZoom: true, audWires: true, audColor: true, audMorph: true
+        }
+      }
+    ];
+
     const MAX_FIELD_ID = Math.max(...Object.keys(FIELD_META).map(Number));
 
     const STATE = {
       ...PRESETS.kaleidoMelt,
       activeThemeKey: 'kaleidoMelt',
+      activeScenePreset: '',
       mobilePerfMode: IS_MOBILE_DEVICE,
       renderScale: IS_MOBILE_DEVICE ? 0.35 : 0.45,
       seedPhase: 1.7,
@@ -2452,6 +2699,7 @@
     const closeDrawer = document.getElementById('closeDrawer');
     const tabButtons = Array.from(document.querySelectorAll('.tab-btn'));
     const tabPanels = {
+      presets: document.getElementById('panel-presets'),
       visuals: document.getElementById('panel-visuals'),
       controls: document.getElementById('panel-controls'),
       audio: document.getElementById('panel-audio')
@@ -2468,6 +2716,8 @@
       });
     });
 
+    const scenePresetGrid = document.getElementById('scenePresetGrid');
+    const scenePresetCards = [];
     const themeGroupsEl = document.getElementById('themeGroups');
     const activeThemeLabel = document.getElementById('activeThemeLabel');
     const activeCategoryLabel = document.getElementById('activeCategoryLabel');
@@ -2476,7 +2726,86 @@
     const toggleAllGroupsBtn = document.getElementById('toggleAllGroupsBtn');
 
     const groupElements = {};
+    const categoryCycleInputs = {};
     const themeButtons = [];
+
+    function buildScenePresetsUI() {
+      scenePresetGrid.innerHTML = '';
+      SCENE_PRESETS.forEach((sp) => {
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'preset-card';
+        card.dataset.preset = sp.id;
+        card.style.setProperty('--preset-accent', sp.accent);
+        card.innerHTML = `
+          <span class="preset-top">
+            <span class="preset-name">${sp.name}</span>
+            <span class="preset-tag">${sp.tag}</span>
+          </span>
+          <span class="preset-desc">${sp.desc}</span>
+        `;
+        card.addEventListener('click', (e) => {
+          e.stopPropagation();
+          applyScenePreset(sp.id);
+        });
+        scenePresetGrid.appendChild(card);
+        scenePresetCards.push(card);
+      });
+    }
+
+    function applyScenePreset(id) {
+      const sp = SCENE_PRESETS.find((x) => x.id === id);
+      if (!sp) return;
+      const cfg = sp.config;
+      const baseTheme = PRESETS[cfg.theme] || PRESETS.kaleidoMelt;
+
+      Object.assign(STATE, baseTheme, {
+        activeThemeKey: cfg.theme,
+        activeScenePreset: sp.id,
+        mirrorFolds: cfg.mirrorFolds,
+        speed: cfg.speed,
+        colorSpeed: cfg.colorSpeed,
+        baseHue: cfg.baseHue,
+        spectrumSpread: cfg.spectrumSpread,
+        wireGain: cfg.wireGain,
+        morphEnabled: Boolean(cfg.morphEnabled),
+        morphRate: cfg.morphRate !== undefined ? cfg.morphRate : STATE.morphRate,
+        morphVisuals: cfg.morphVisuals !== undefined ? cfg.morphVisuals : STATE.morphVisuals,
+        morphSpeed: cfg.morphSpeed !== undefined ? cfg.morphSpeed : STATE.morphSpeed,
+        morphColor: cfg.morphColor !== undefined ? cfg.morphColor : STATE.morphColor,
+        audioAmount: cfg.audioAmount !== undefined ? cfg.audioAmount : STATE.audioAmount,
+        audGeoWaves: cfg.audGeoWaves !== undefined ? cfg.audGeoWaves : STATE.audGeoWaves,
+        audWarpZoom: cfg.audWarpZoom !== undefined ? cfg.audWarpZoom : STATE.audWarpZoom,
+        audWires: cfg.audWires !== undefined ? cfg.audWires : STATE.audWires,
+        audColor: cfg.audColor !== undefined ? cfg.audColor : STATE.audColor,
+        audMorph: cfg.audMorph !== undefined ? cfg.audMorph : STATE.audMorph
+      });
+
+      if (Array.isArray(cfg.cycleCategories)) {
+        THEME_CATEGORIES.forEach((cat) => {
+          const on = cfg.cycleCategories.includes(cat.id);
+          CATEGORY_CYCLE_ENABLED[cat.id] = on;
+          if (categoryCycleInputs[cat.id]) categoryCycleInputs[cat.id].checked = on;
+        });
+      }
+
+      STATE.seedPhase += 1.1;
+      Object.assign(MORPH_TARGET, {
+        mirrorFolds: STATE.mirrorFolds,
+        speed: STATE.speed,
+        colorSpeed: STATE.colorSpeed,
+        wireGain: STATE.wireGain,
+        zoomRate: STATE.zoomRate,
+        rotRate: STATE.rotRate,
+        baseHue: STATE.baseHue,
+        spectrumSpread: STATE.spectrumSpread,
+        seedPhase: STATE.seedPhase,
+        timer: STATE.morphEnabled ? 4.2 : 0
+      });
+
+      setTargetField(STATE.fieldId);
+      syncUI();
+    }
 
     function buildThemeGroupsUI() {
       themeGroupsEl.innerHTML = '';
@@ -2503,6 +2832,7 @@
         const cycleCb = document.createElement('input');
         cycleCb.type = 'checkbox';
         cycleCb.checked = CATEGORY_CYCLE_ENABLED[cat.id];
+        categoryCycleInputs[cat.id] = cycleCb;
         cycleCb.addEventListener('click', (e) => e.stopPropagation());
         cycleCb.addEventListener('change', (e) => {
           e.stopPropagation();
@@ -2562,6 +2892,7 @@
       updateToggleAllLabel();
     });
 
+    buildScenePresetsUI();
     buildThemeGroupsUI();
 
     const morphToggle = document.getElementById('morphToggle');
@@ -2693,6 +3024,7 @@
       audColor.checked = STATE.audColor;
       audMorph.checked = STATE.audMorph;
 
+      scenePresetCards.forEach((c) => c.classList.toggle('active', c.dataset.preset === STATE.activeScenePreset));
       highlightTheme(STATE.activeThemeKey);
       drawColorWheel();
     }
@@ -2878,6 +3210,7 @@
       Object.assign(STATE, p);
       Object.assign(MORPH_TARGET, p);
       STATE.activeThemeKey = key;
+      STATE.activeScenePreset = '';
       STATE.seedPhase += 1.2;
       MORPH_TARGET.seedPhase = STATE.seedPhase;
       setTargetField(p.fieldId);
@@ -2949,6 +3282,7 @@
       setTargetField(nextPreset.fieldId);
       STATE.fieldId = nextPreset.fieldId;
       STATE.activeThemeKey = nextKey;
+      STATE.activeScenePreset = '';
       STATE.mirrorFolds = Math.random() < 0.65 ? nextPreset.mirrorFolds : mirrors[Math.floor(Math.random() * mirrors.length)];
       STATE.speed = Math.round((0.12 + Math.random() * 0.34) * 100) / 100;
       STATE.colorSpeed = Math.round((0.12 + Math.random() * 0.42) * 100) / 100;

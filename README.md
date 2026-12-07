@@ -8,13 +8,18 @@ Migrated from Google Apps Script to standalone GitHub Pages hosting so browser W
 
 ## Features
 
-- **6 Pure-Shader Visual Themes:**
+- **11 Pure-Shader Visual Themes:**
   - **INSANE MODE** — Hyperbolic spiral folds, rose interference & multi-warp
   - **Kaleido Melt** — Mirror fold + MD3 wires
   - **Hex Diamond Fold** — Honeycomb warp + burn
   - **Starburst Rays** — Sharp radial beams + wires
   - **Sacred Rings** — Concentric harmonic waves
   - **Pure MD3 Swirl** — No mirror, raw feedback
+  - **Möbius Matrix** — Complex-plane bipolar dipole folds & lattice *(inspired by `flexi - blame moebius` & `what is the matrix`)*
+  - **Laser Cathedral** — Recursive Gothic vaulted arches & orbiting caustic orbs *(inspired by `Martin - underwater cathedral` & `laser dome`)*
+  - **Crystal Palace** — Faceted jewel shards, rotating central beam & bokeh sparkles *(inspired by `Goody + martin - crystal palace - Aqua Lumens`)*
+  - **3D Mandelbox** — Raymarched infinite 3D fractal monoliths + twinkling deep-space starfield *(inspired by `Martin / Flexi 3D Mandelbox`)*
+  - **Reaction Maze** — Gradient-advected Turing reaction-diffusion liquid labyrinth *(inspired by `EVET + martin - Hypnotic Regression` & `Flexi automata`)*
 - **Smooth Morph / Evolve Mode:** Toggle gradual evolution across Visuals, Speed, and Color with an adjustable morph rate (`0–0.50`).
 - **Color Wheel & Spectrum Controls:** Interactive HSV color wheel, spectrum spread (single hue to full rainbow), and color cycle speed (`0–0.60x`).
 - **Geometry & Performance Controls:** Mirror folds (`0–12`), geometry speed (`0–0.50x`), wire & fold gain, and dynamic render scale (`0.30x–0.70x`).
